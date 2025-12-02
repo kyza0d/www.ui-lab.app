@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { codeToHtml } from "shiki";
 import { cn } from "@/lib/utils";
-import { Icon } from "@iconify/react";
+import { FaCheck, FaCopy } from "react-icons/fa6";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -12,6 +12,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
+import {
+  generateThemePalettes,
+  generateShikiTheme,
+  type ShikiTheme,
+} from "@/lib/color-utils";
+
+import { useHeader } from "@/lib/header-context";
 
 // Hook to detect current theme mode
 function useThemeMode() {
@@ -84,11 +92,13 @@ export function ComponentConfigurator({
   renderPreview,
 }: ComponentConfiguratorProps) {
   const { themeMode } = useThemeMode();
+  const { currentThemeMode, currentThemeColors } = useHeader();
   const [highlightedCode, setHighlightedCode] = useState<string>("");
   const [activeTab, setActiveTab] = useState<number>(0);
   const [copied, setCopied] = useState<boolean>(false);
   const [controlValues, setControlValues] = useState<Record<string, any>>({});
   const [showCode, setShowCode] = useState<boolean>(false);
+  const [shikiTheme, setShikiTheme] = useState<ShikiTheme | null>(null);
 
   // Memoize initial control values to prevent infinite re-renders
   const initialControlValues = useMemo(() => {
@@ -105,14 +115,28 @@ export function ComponentConfigurator({
     setControlValues(initialControlValues);
   }, []);
 
+  // Generate custom Shiki theme from current theme colors
+  useEffect(() => {
+    if (currentThemeColors) {
+      const palettes = generateThemePalettes(
+        currentThemeColors.background,
+        currentThemeColors.foreground,
+        currentThemeColors.accent,
+        currentThemeMode
+      );
+      const customTheme = generateShikiTheme(palettes, currentThemeMode, `custom-${currentThemeMode}`);
+      setShikiTheme(customTheme);
+    }
+  }, [currentThemeColors, currentThemeMode]);
+
   const allTabs = [{ label: "Usage", code }, ...tabs];
   const currentCode = allTabs[activeTab]?.code || code;
 
   useEffect(() => {
     const highlight = async () => {
       try {
-        // Select theme based on current mode
-        const theme = themeMode === "light" ? "vitesse-light" : "vitesse-dark";
+        // Use custom theme if available, fallback to default themes
+        const theme = shikiTheme || (currentThemeMode === "light" ? "vitesse-light" : "vitesse-dark");
 
         const html = await codeToHtml(currentCode, {
           lang: language,
@@ -131,7 +155,7 @@ export function ComponentConfigurator({
     };
 
     highlight();
-  }, [currentCode, language, themeMode]);
+  }, [currentCode, language, currentThemeMode, shikiTheme]);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(currentCode);
@@ -157,7 +181,7 @@ export function ComponentConfigurator({
           )}
         </div>
 
-        <div className="bg-background-700/40 border border-background-700 rounded-xl">
+        <div className="bg-background-700/40 border border-background-700 rounded-xl overflow-hidden">
           {/* Toggle Header */}
           <div className="flex p-1 items-center justify-between ">
             <div className="flex gap-2">
@@ -208,11 +232,11 @@ export function ComponentConfigurator({
                   )}
                   title="Copy code"
                 >
-                  <Icon
-                    icon={copied ? "mdi:check" : "mdi:content-copy"}
-                    width={16}
-                    height={16}
-                  />
+                  {copied ? (
+                    <FaCheck size={16} />
+                  ) : (
+                    <FaCopy size={16} />
+                  )}
                 </button>
               </div>
             )}

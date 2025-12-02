@@ -8,7 +8,8 @@ import { Logo } from "./ui/logo";
 import { Separator } from "./ui/separator";
 import { useHeader } from "@/lib/header-context";
 import { cn } from "@/lib/utils";
-import { Icon } from "@iconify/react";
+import { FaChevronDown, FaSliders, FaPalette, FaFill, FaIcons, FaCode, FaWandMagicSparkles, FaBars } from "react-icons/fa6";
+import { HiX } from "react-icons/hi";
 
 const navigationData = [
   { name: "showcase", label: "Showcase", href: "showcase" },
@@ -22,31 +23,31 @@ const toolsItems = [
     title: "Color Palette Generator",
     description: "Generate beautiful color schemes.",
     href: "/tools/color-palette",
-    icon: "fa7-solid:palette"
+    icon: FaPalette
   },
   {
     title: "Gradient Generator",
     description: "Create smooth CSS gradients easily.",
     href: "/tools/gradient",
-    icon: "fa7-solid:fill-drip"
+    icon: FaFill
   },
   {
     title: "Icon Finder",
     description: "Search and copy any icon instantly.",
     href: "/tools/icons",
-    icon: "fa7-solid:icons"
+    icon: FaIcons
   },
   {
     title: "Tailwind Config Viewer",
     description: "Preview and explore Tailwind configs.",
     href: "/tools/tailwind-config",
-    icon: "fa7-solid:code"
+    icon: FaCode
   },
   {
     title: "CSS Gradient Animator",
     description: "Animate gradients with pure CSS.",
     href: "/tools/css-animator",
-    icon: "fa7-solid:wand-magic-sparkles"
+    icon: FaWandMagicSparkles
   },
 ];
 
@@ -71,25 +72,28 @@ function ToolsDropdown({ isOpen, onMouseEnter, onMouseLeave }: { isOpen: boolean
             <span className="flex text-sm items-center h-14 px-3 text-foreground-50">Utilities</span>
             <Separator style="dashed" color="background" />
             <div className="flex flex-col space-y-1 mt-2">
-              {toolsItems.map((item) => (
-                <Link
-                  key={item.title}
-                  href={item.href}
-                  className={cn(
-                    "rounded-xl p-1",
-                    "text-foreground-300 hover:bg-background-800",
-                    "flex items-center gap-3 group"
-                  )}
-                >
-                  <div className="group-hover:bg-background-600 flex-shrink-0 w-10 h-10 rounded-lg bg-background-800/50 flex items-center justify-center">
-                    <Icon icon={item.icon} className="h-5 w-5 text-foreground-100" />
-                  </div>
-                  <div className="flex flex-col">
-                    <div className="font-semibold text-foreground-50 text-sm">{item.title}</div>
-                    <div className="text-sm text-foreground-400 mt-0.5">{item.description}</div>
-                  </div>
-                </Link>
-              ))}
+              {toolsItems.map((item) => {
+                const IconComponent = item.icon;
+                return (
+                  <Link
+                    key={item.title}
+                    href={item.href}
+                    className={cn(
+                      "rounded-xl p-1",
+                      "text-foreground-300 hover:bg-background-800",
+                      "flex items-center gap-3 group"
+                    )}
+                  >
+                    <div className="group-hover:bg-background-600 flex-shrink-0 w-10 h-10 rounded-lg bg-background-800/50 flex items-center justify-center">
+                      <IconComponent className="h-5 w-5 text-foreground-100" />
+                    </div>
+                    <div className="flex flex-col">
+                      <div className="font-semibold text-foreground-50 text-sm">{item.title}</div>
+                      <div className="text-sm text-foreground-400 mt-0.5">{item.description}</div>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -134,11 +138,8 @@ function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                       )}
                     >
                       <span>{item.label}</span>
-                      <Icon
-                        icon="fa7-solid:chevron-down"
-                        className={cn("h-4 w-4 text-foreground-300", expanded === item.name && "rotate-180")}
-                        width={9}
-                        height={9}
+                      <FaChevronDown
+                        className={cn("h-2.5 w-2.5 text-foreground-300", expanded === item.name && "rotate-180")}
                       />
                     </button>
 
@@ -237,11 +238,8 @@ export default function Header() {
                       )}
                     >
                       {item.label}
-                      <Icon
-                        icon="fa7-solid:chevron-down"
-                        className={cn("ml-2 text-foreground-300", isToolsOpen && "rotate-180")}
-                        width={13}
-                        height={13}
+                      <FaChevronDown
+                        className={cn("h-2.5 w-2.5 ml-2 text-foreground-300", isToolsOpen && "rotate-180")}
                       />
                     </button>
 
@@ -277,7 +275,7 @@ export default function Header() {
             aria-label="Open settings"
             title="Open theme settings"
           >
-            <Icon icon="fa7-solid:sliders" />
+            <FaSliders />
           </button>
           <LandingThemeToggle />
           <button
@@ -285,14 +283,13 @@ export default function Header() {
             className="md:hidden flex items-center justify-center rounded-lg p-2 text-foreground-300 hover:bg-background-800"
             aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
           >
-            <Icon icon={isMobileMenuOpen ? "mdi:close" : "mdi:menu"} width="24" height="24" />
+            {isMobileMenuOpen ? <HiX size={24} /> : <FaBars size={24} />}
           </button>
         </div>
       </header>
 
       <MobileMenu isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
       <SettingsPanel />
-
       <div className="h-15" />
     </>
   );

@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useHeader } from "@/lib/header-context";
-import { Icon } from "@iconify/react";
+import { FaPalette, FaFont, FaRulerCombined, FaChevronDown, FaCopy } from "react-icons/fa6";
 import { themes } from "@/constants/themes";
 import { generateThemePalettes, paletteToCssVars, type OklchColor } from "@/lib/color-utils";
 import { cachePalette } from "@/lib/palette-cache";
 import { saveThemePreferences, type ThemePreferences } from "@/lib/theme-persistence";
 import { generateThemeConfig, copyToClipboard, applyDynamicThemeScales } from "@/lib/config-generator";
+import { FaXmark } from "react-icons/fa6";
 
 // Types for our new configuration options
 type ConfigTab = "colors" | "typography" | "layout";
@@ -41,10 +42,8 @@ export const SettingsPanel = () => {
   const [expandedColor, setExpandedColor] = useState<"accent" | "background" | "foreground" | null>(null);
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
 
-  // --- Initialization & Theme Logic (Same as before) ---
   useEffect(() => {
     if (!currentThemeColors) {
-      // Default fallback
       const defaultColors = themes["Vitesse"].dark;
       setLocalColors(defaultColors);
       setCurrentThemeColors(defaultColors);
@@ -137,10 +136,10 @@ export const SettingsPanel = () => {
     <div
       ref={panelRef}
       className={`
-        fixed z-[300] w-[320px]
+        fixed z-[300] w-[320px] h-[450px]
         bg-background-900/80 backdrop-blur-2xl
-        rounded-lg 
-        border border-white/10
+        rounded-[12px] 
+        border-[2px] border-background-700
         shadow-[0_0_0_1px_rgba(0,0,0,0.1),0_20px_50px_-12px_rgba(0,0,0,0.5)]
         overflow-hidden select-none
         transition-shadow duration-200
@@ -148,60 +147,56 @@ export const SettingsPanel = () => {
       style={{ left: `${panelPosition.x}px`, top: `${panelPosition.y}px` }}
       onMouseDown={handleMouseDown}
     >
-      {/* 1. Integrated Header & Navigation */}
       <div
         data-drag-handle
-        className="pt-4 pb-2 px-4 cursor-grab active:cursor-grabbing"
+        className="pt-[8px] px-[10px] cursor-grab active:cursor-grabbing"
       >
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2 px-1">
-            <div className="w-1.5 h-1.5 rounded-full bg-accent-500 shadow-[0_0_8px_rgba(var(--color-accent-500),0.5)]" />
+        <div className="flex items-center justify-between mb-[12px]">
+          <div className="flex items-center gap-[4px] px-[10px]">
             <span className="text-[12px] font-bold text-foreground-300 tracking-wide uppercase">Design</span>
           </div>
           <button
             onClick={() => setIsSettingsPanelOpen(false)}
-            className="w-6 h-6 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 text-foreground-400 transition-colors"
+            className="w-[24px] h-[24px] hover:text-foreground-100 cursor-pointer flex items-center justify-center rounded-[6px] hover:bg-background-700 text-foreground-400 transition-colors"
           >
-            <Icon icon="fa6-solid:xmark" width="10" />
+            <FaXmark />
           </button>
         </div>
 
         {/* Segmented Control */}
-        <div className="relative p-1 bg-background-800 rounded-2xl border border-white/5 grid grid-cols-3 gap-1">
+        <div className="relative py-[10px] bg-background-800 rounded-[14px] border-[2px] border-background-700 grid grid-cols-3 gap-[10px]">
           {/* Animated Background Pill */}
           <div
-            className="absolute top-1 bottom-1 bg-background-700/80 rounded-xl border border-background-600 transition-all duration-300 ease-[cubic-bezier(0.25,0.8,0.25,1)]"
+            className="absolute top-[2px] bottom-[2px] bg-background-700/80 rounded-[11px] border-[2px] border-background-600 transition-all duration-300 ease-[cubic-bezier(0.25,0.8,0.25,1)]"
             style={{
               width: 'calc(33.33% - 5px)',
-              left: activeTab === 'colors' ? '4px' : activeTab === 'typography' ? 'calc(33.33% + 1px)' : 'calc(66.66% - 1px)'
+              left: activeTab === 'colors' ? '2px' : activeTab === 'typography' ? 'calc(33.33%)' : 'calc(66.66% + 2px)'
             }}
           />
 
           <TabButton
             isActive={activeTab === 'colors'}
             onClick={() => setActiveTab('colors')}
-            icon="fa6-solid:palette"
+            icon={FaPalette}
             label="Colors"
           />
           <TabButton
             isActive={activeTab === 'typography'}
             onClick={() => setActiveTab('typography')}
-            icon="fa6-solid:font"
+            icon={FaFont}
             label="Type"
           />
           <TabButton
             isActive={activeTab === 'layout'}
             onClick={() => setActiveTab('layout')}
-            icon="fa6-solid:ruler-combined"
+            icon={FaRulerCombined}
             label="Layout"
           />
         </div>
       </div>
-
-      {/* 2. Content Area */}
-      <div className="p-4 pt-1 space-y-4 min-h-[280px]">
+      <div className="p-[12px] pt-[10px] space-y-[10px] min-h-[280px]">
         {activeTab === "colors" && (
-          <div className="space-y-1.5 animate-in fade-in slide-in-from-right-2 duration-300">
+          <div className="space-y-[8px] animate-in fade-in slide-in-from-right-2 duration-300">
             {(["accent", "background", "foreground"] as const).map((colorType) => (
               <ColorRow
                 key={colorType}
@@ -216,7 +211,7 @@ export const SettingsPanel = () => {
         )}
 
         {activeTab === "typography" && (
-          <div className="space-y-5 py-2 animate-in fade-in slide-in-from-right-2 duration-300">
+          <div className="space-y-[18px] py-[8px] animate-in fade-in slide-in-from-right-2 duration-300">
             <SliderControl
               label="Font Size"
               value={baseFontSize}
@@ -225,7 +220,7 @@ export const SettingsPanel = () => {
               onChange={setBaseFontSize}
             />
             {/* Visual Preview */}
-            <div className="p-3 rounded-xl bg-background-800/30 border border-white/5 space-y-2">
+            <div className="p-[8px] rounded-[10px] bg-background-800/30 border-[2px] border-background-700 space-y-[6px]">
               <p className="text-sm text-foreground-100 font-medium">The quick brown fox</p>
               <p className="text-xs text-foreground-400 leading-relaxed">
                 Typography settings affect readability and visual hierarchy across the interface.
@@ -243,7 +238,7 @@ export const SettingsPanel = () => {
         )}
 
         {activeTab === "layout" && (
-          <div className="space-y-6 py-2 animate-in fade-in slide-in-from-right-2 duration-300">
+          <div className="space-y-[18px] py-[4px] animate-in fade-in slide-in-from-right-2 duration-300">
             <SliderControl
               label="Corner Radius"
               value={radius}
@@ -265,13 +260,6 @@ export const SettingsPanel = () => {
               unit="x"
               onChange={setSpacingScale}
             />
-            {/* Visual Preview of Radius & Border */}
-            <div className="flex gap-3 justify-center pt-2">
-              <div className="w-12 h-12 bg-accent-500/20 rounded-base border border-accent-500/50" />
-              <div className="w-12 h-12 bg-foreground-500/20 rounded-base border border-foreground-500/50" />
-              <div className="w-12 h-12 bg-background-800 rounded-base border border-white/10" />
-            </div>
-
             {/* Copy Configuration Button */}
             <button
               onClick={async () => {
@@ -280,9 +268,9 @@ export const SettingsPanel = () => {
                 setCopyFeedback('Copied!');
                 setTimeout(() => setCopyFeedback(null), 2000);
               }}
-              className="w-full py-2.5 px-3 rounded-lg bg-accent-500/20 hover:bg-accent-500/30 border border-accent-500/30 hover:border-accent-500/50 text-accent-300 hover:text-accent-200 transition-colors text-[12px] font-medium flex items-center justify-center gap-2"
+              className="cursor-pointer w-full mt-[40px] py-[10px] px-[18px] rounded-[10px] bg-background-800 hover:bg-background-700 border-[2px] border-background-700 hover:border-background-600 text-background-300 hover:text-foreground-300 transition-colors text-[12px] font-medium flex items-center justify-center gap-[10px]"
             >
-              <Icon icon="fa6-solid:copy" width="12" />
+              <FaCopy size={12} />
               {copyFeedback || 'Copy Configuration'}
             </button>
           </div>
@@ -293,19 +281,17 @@ export const SettingsPanel = () => {
 };
 
 
-// --- Sub-Components for Cleanliness ---
-
-function TabButton({ isActive, onClick, icon, label }: { isActive: boolean; onClick: () => void; icon: string; label: string }) {
+function TabButton({ isActive, onClick, icon: Icon, label }: { isActive: boolean; onClick: () => void; icon: React.ComponentType<any>; label: string }) {
   return (
     <button
       onClick={onClick}
       className={`
-        relative z-10 py-2 rounded-xl flex items-center justify-center gap-2 transition-colors duration-200
+        relative z-10 cursor-pointer py-[3px] rounded-[10px] flex items-center justify-center gap-[10px] transition-colors duration-200
         ${isActive ? "text-foreground-100" : "text-foreground-500 hover:text-foreground-300"}
       `}
     >
-      <Icon icon={icon} width="14" />
-      <span className="text-[11px] font-semibold">{label}</span>
+      <Icon size={14} />
+      <span className="text-sm font-semibold">{label}</span>
     </button>
   );
 }
@@ -313,33 +299,27 @@ function TabButton({ isActive, onClick, icon, label }: { isActive: boolean; onCl
 function ColorRow({ type, color, isExpanded, onToggle, onChange }: any) {
   return (
     <div className={`
-      group relative rounded-[20px] transition-all duration-300 overflow-hidden border
+      group relative rounded-[12px] transition-all duration-300 overflow-hidden border-[2px]
       ${isExpanded
-        ? "bg-background-800/80 border-white/10 shadow-lg"
-        : "bg-transparent border-transparent hover:bg-background-800/40 hover:border-white/5"}
+        ? "bg-background-800/80 border-background-700"
+        : "bg-transparent border-transparent hover:bg-background-800/40 hover:border-background-600"}
     `}>
       <button
         onClick={onToggle}
-        className="w-full flex items-center gap-3 p-2 outline-none"
+        className="w-full flex items-center gap-[10px] p-[8px] outline-none"
       >
-        <div className="relative">
-          <div
-            className="w-9 h-9 rounded-full shadow-[inset_0_1px_3px_rgba(0,0,0,0.2)] ring-1 ring-white/10"
-            style={{ backgroundColor: `oklch(${(color.l * 100).toFixed(1)}% ${color.c.toFixed(3)} ${color.h.toFixed(1)})` }}
-          />
-        </div>
         <div className="flex-1 text-left">
-          <div className="text-[13px] font-medium text-foreground-200 capitalize leading-none mb-1">{type}</div>
+          <div className="text-[12px] font-medium text-foreground-200 capitalize leading-none mb-[4px]">{type}</div>
           <div className="text-[10px] text-foreground-500 font-mono opacity-60">
             {Math.round(color.l * 100)}% / {color.c.toFixed(2)}
           </div>
         </div>
-        <Icon icon="fa6-solid:chevron-down" width="10" className={`text-foreground-500 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
+        <FaChevronDown size={10} className={`text-foreground-500 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
       </button>
 
       <div className={`
-        px-3 transition-all duration-300 ease-in-out
-        ${isExpanded ? "max-h-[160px] opacity-100 pb-3" : "max-h-0 opacity-0"}
+        transition-all duration-300 ease-in-out
+        ${isExpanded ? "max-h-[160px] opacity-100 pb-[10px]" : "max-h-0 opacity-0"}
       `}>
         <ColorPicker color={color} onChange={onChange} />
       </div>
@@ -352,19 +332,19 @@ function SliderControl({ label, value, min, max, step, unit, onChange }: any) {
   const percentage = ((value - min) / (max - min)) * 100;
 
   return (
-    <div className="space-y-3">
-      <div className="flex justify-between items-center px-1">
+    <div className="space-y-[8px]">
+      <div className="flex justify-between items-center px-[2px]">
         <label className="text-[12px] font-medium text-foreground-300">{label}</label>
-        <span className="text-[10px] font-mono text-foreground-500 bg-white/5 px-1.5 py-0.5 rounded border border-white/5">
+        <span className="text-[10px] font-mono text-foreground-500 bg-background-800 px-[6px] py-[3px] rounded-[8px] border-[2px] border-background-700">
           {value}{unit}
         </span>
       </div>
-      <div className="group relative h-5 flex items-center">
+      <div className="group relative h-[4px] flex items-center">
         {/* Track Background */}
-        <div className="absolute w-full h-1 bg-background-800 rounded-full overflow-hidden border border-white/5">
+        <div className="absolute w-full h-[4px] bg-background-800 rounded-[2px] overflow-hidden border[2px] border-background-700">
           {/* Active Fill */}
           <div
-            className="h-full bg-accent-500/50"
+            className="h-full bg-background-200"
             style={{ width: `${percentage}%` }}
           />
         </div>
@@ -380,7 +360,7 @@ function SliderControl({ label, value, min, max, step, unit, onChange }: any) {
         />
         {/* Custom Thumb */}
         <div
-          className="absolute h-4 w-4 bg-foreground-100 rounded-full shadow-[0_2px_4px_rgba(0,0,0,0.3)] border border-white/50 pointer-events-none transition-transform duration-100 ease-out group-active:scale-110"
+          className="absolute h-[12px] w-[12px] bg-foreground-100 rounded-[10px] border-[2px] border-background-700 pointer-events-none transition-transform duration-100 ease-out group-active:scale-110"
           style={{ left: `calc(${percentage}% - 8px)` }}
         />
       </div>
@@ -388,10 +368,7 @@ function SliderControl({ label, value, min, max, step, unit, onChange }: any) {
   );
 }
 
-// Re-using the minimal ColorPicker from previous step (abbreviated here for brevity)
 function ColorPicker({ color, onChange }: { color: OklchColor; onChange: (c: OklchColor) => void }) {
-  // ... (Same implementation as previous response: Sat/Lum box + Hue Slider)
-  // Just ensure the Sat/Lum box has rounded-xl and consistent styling
   const satLumRef = useRef<HTMLDivElement>(null);
   const bgGradient = `
     linear-gradient(to top, oklch(0% ${color.c} ${color.h}), oklch(100% ${color.c} ${color.h})),
@@ -407,10 +384,10 @@ function ColorPicker({ color, onChange }: { color: OklchColor; onChange: (c: Okl
   };
 
   return (
-    <div className="space-y-3 pt-2">
+    <div className="space-y-[8px] pt-[8px]">
       <div
         ref={satLumRef}
-        className="relative w-full h-20 rounded-xl cursor-crosshair shadow-inner ring-1 ring-black/10 overflow-hidden"
+        className="relative w-full h-[80px] cursor-crosshair ring-1 ring-black/10 overflow-hidden"
         style={{ background: bgGradient, backgroundBlendMode: 'overlay' }}
         onMouseDown={(e) => {
           handleSatLumChange(e.clientX, e.clientY);
@@ -419,14 +396,16 @@ function ColorPicker({ color, onChange }: { color: OklchColor; onChange: (c: Okl
           window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
         }}
       >
-        <div className="absolute w-2.5 h-2.5 bg-transparent border-2 border-white rounded-full shadow-sm transform -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+        <div className="absolute w-[10px] h-[10px] bg-transparent transform -translate-x-1/2 -translate-y-1/2 pointer-events-none"
           style={{ left: `${(color.c / 0.3) * 100}%`, top: `${(1 - color.l) * 100}%` }}
         />
       </div>
-      <div className="relative h-2.5 w-full rounded-full ring-1 ring-white/5 overflow-hidden">
-        <input type="range" min="0" max="360" value={color.h} onChange={(e) => onChange({ ...color, h: parseFloat(e.target.value) })} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
-        <div className="absolute inset-0" style={{ background: `linear-gradient(to right, oklch(60% 0.2 0), oklch(60% 0.2 60), oklch(60% 0.2 120), oklch(60% 0.2 180), oklch(60% 0.2 240), oklch(60% 0.2 300), oklch(60% 0.2 360))` }} />
-        <div className="absolute top-0 bottom-0 w-1 bg-white shadow-sm transform -translate-x-1/2 pointer-events-none" style={{ left: `${(color.h / 360) * 100}%` }} />
+      <div className="px-2">
+        <div className="relative h-[10px] w-full rounded-[4px] ring-1 ring-white/5 overflow-hidden">
+          <input type="range" min="0" max="360" value={color.h} onChange={(e) => onChange({ ...color, h: parseFloat(e.target.value) })} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
+          <div className="absolute inset-0" style={{ background: `linear-gradient(to right, oklch(60% 0.2 0), oklch(60% 0.2 60), oklch(60% 0.2 120), oklch(60% 0.2 180), oklch(60% 0.2 240), oklch(60% 0.2 300), oklch(60% 0.2 360))` }} />
+          <div className="absolute top-0 bottom-0 w-1 bg-background-600 transform -translate-x-1/2 pointer-events-none" style={{ left: `${(color.h / 360) * 100}%` }} />
+        </div>
       </div>
     </div>
   );
