@@ -1,16 +1,10 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import "@fontsource-variable/karla";
+import "@fontsource/geist-mono";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import Header from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { HeaderProvider } from "@/lib/header-context";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -23,11 +17,120 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {children}
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script src="https://code.iconify.design/iconify-icon/2.0.0/iconify-icon.min.js"></script>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                const applyThemeScales = (radius, borderWidth) => {
+                  const root = document.documentElement;
+
+                  // Base Tailwind radius scale (in rem)
+                  const baseRadiusScale = [
+                    { name: 'xs', value: 0.125 },
+                    { name: 'sm', value: 0.25 },
+                    { name: 'base', value: 0.5 },
+                    { name: 'md', value: 0.75 },
+                    { name: 'lg', value: 1 },
+                    { name: 'xl', value: 1.5 },
+                    { name: '2xl', value: 2 },
+                  ];
+
+                  // Base Tailwind border-width scale (in px)
+                  const baseBorderScale = [
+                    { name: 'none', value: 0 },
+                    { name: 'thin', value: 1 },
+                    { name: 'base', value: 1 },
+                    { name: '2', value: 2 },
+                    { name: '4', value: 4 },
+                    { name: '8', value: 8 },
+                  ];
+
+                  // Calculate scale factors
+                  const baseRadiusRef = 0.5;
+                  const radiusScaleFactor = radius / baseRadiusRef;
+
+                  const baseBorderRef = 1;
+                  const borderScaleFactor = borderWidth / baseBorderRef;
+
+                  // Apply scaled radius values
+                  baseRadiusScale.forEach(({ name, value }) => {
+                    const scaledValue = value * radiusScaleFactor;
+                    const remValue = scaledValue > 100 ? '9999px' : (scaledValue.toFixed(3) + 'rem');
+                    root.style.setProperty('--radius-' + name, remValue);
+                  });
+                  root.style.setProperty('--radius-full', '9999px');
+
+                  // Apply scaled border-width values
+                  baseBorderScale.forEach(({ name, value }) => {
+                    const scaledValue = value * borderScaleFactor;
+                    const pxValue = scaledValue.toFixed(1) + 'px';
+                    root.style.setProperty('--border-width-' + name, pxValue);
+                  });
+                };
+
+                const applyThemeFromStorage = () => {
+                  try {
+                    // Apply legacy palette cache
+                    const cached = localStorage.getItem('uilab_palette_cache');
+                    if (cached) {
+                      const parsed = JSON.parse(cached);
+                      if (parsed.cssVariables && typeof parsed.cssVariables === 'object') {
+                        Object.entries(parsed.cssVariables).forEach(([varName, value]) => {
+                          document.documentElement.style.setProperty(varName, value);
+                        });
+                      }
+                      if (parsed.themeMode) {
+                        document.documentElement.setAttribute('data-theme', parsed.themeMode);
+                      }
+                    }
+
+                    // Apply theme preferences (new system)
+                    const prefs = localStorage.getItem('theme-preferences');
+                    if (prefs) {
+                      const parsed = JSON.parse(prefs);
+                      if (parsed.typography && parsed.typography.baseFontSize) {
+                        document.documentElement.style.setProperty('--font-size-base', parsed.typography.baseFontSize + 'px');
+                      }
+                      if (parsed.layout) {
+                        if (parsed.layout.radius !== undefined) {
+                          document.documentElement.style.setProperty('--radius', parsed.layout.radius + 'rem');
+                        }
+                        if (parsed.layout.borderWidth !== undefined) {
+                          document.documentElement.style.setProperty('--border-width', parsed.layout.borderWidth + 'px');
+                        }
+                        if (parsed.layout.spacingScale !== undefined) {
+                          document.documentElement.style.setProperty('--spacing-scale', parsed.layout.spacingScale);
+                        }
+                        // Apply dynamic theme scales from storage
+                        if (parsed.layout.radius !== undefined && parsed.layout.borderWidth !== undefined) {
+                          applyThemeScales(parsed.layout.radius, parsed.layout.borderWidth);
+                        }
+                      }
+                    }
+                  } catch (e) {}
+                };
+
+                if (document.readyState === 'loading') {
+                  document.addEventListener('DOMContentLoaded', applyThemeFromStorage);
+                } else {
+                  applyThemeFromStorage();
+                }
+              })();
+            `,
+          }}
+        />
+      </head>
+      <body className="antialiased">
+        <HeaderProvider>
+          <Header />
+          <main className="flex-1">
+            {children}
+          </main>
+        </HeaderProvider>
+        <Footer />
       </body>
     </html>
   );
