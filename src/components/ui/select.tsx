@@ -2,9 +2,8 @@
 
 import * as React from "react"
 import * as SelectPrimitive from "@radix-ui/react-select"
-import { Icon } from "@iconify/react";
-
 import { cn } from "@/lib/utils"
+import { FaCheck, FaChevronDown } from "react-icons/fa6"
 
 const Select = SelectPrimitive.Root
 
@@ -22,15 +21,12 @@ const SelectTrigger = React.forwardRef<
       "flex h-9 w-full items-center justify-between rounded-lg border border-background-700 bg-background-800/50 px-3 py-2 text-sm text-foreground-50 hover:border-background-600 focus:outline-none focus:ring-2 focus:ring-accent-600 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
       className
     )}
+    suppressHydrationWarning
     {...props}
   >
     {children}
     <SelectPrimitive.Icon asChild>
-      <Icon
-        icon="fa7-solid:angle-down"
-        width={16}
-        height={16}
-      />
+      <FaChevronDown className="w-2.5 h-2.5" />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
 ))
@@ -48,11 +44,7 @@ const SelectScrollUpButton = React.forwardRef<
     )}
     {...props}
   >
-    <Icon
-      icon="fa7-solid:angle-down"
-      width={16}
-      height={16}
-    />
+    <FaChevronDown className="w-2.5 h-2.5" />
   </SelectPrimitive.ScrollUpButton>
 ))
 SelectScrollUpButton.displayName = SelectPrimitive.ScrollUpButton.displayName
@@ -69,11 +61,7 @@ const SelectScrollDownButton = React.forwardRef<
     )}
     {...props}
   >
-    <Icon
-      icon="fa7-solid:angle-down"
-      width={16}
-      height={16}
-    />
+    <FaChevronDown className="w-2.5 h-2.5" />
   </SelectPrimitive.ScrollDownButton>
 ))
 SelectScrollDownButton.displayName =
@@ -123,9 +111,9 @@ const SelectItem = React.forwardRef<
     )}
     {...props}
   >
-    <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+    <span className="absolute left-2 flex items-center justify-center">
       <SelectPrimitive.ItemIndicator>
-        <Icon icon="fa7-solid:check" width={16} height={16} />
+        <FaCheck className="w-3 h-3" />
       </SelectPrimitive.ItemIndicator>
     </span>
 

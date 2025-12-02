@@ -4,7 +4,7 @@ import { themes } from "@/constants/themes";
 import { generateThemePalettes, paletteToCssVars } from "@/lib/color-utils";
 import { cachePalette } from "@/lib/palette-cache";
 import { type SimpleThemeColors } from "@/constants/themes";
-import { Icon } from "@iconify/react";
+import { FaMoon, FaSun } from "react-icons/fa6";
 import { useHeader } from "@/lib/header-context";
 
 export const LandingThemeToggle = () => {
@@ -67,7 +67,7 @@ export const LandingThemeToggle = () => {
         className="z-[250] cursor-pointer mr-4 lg:mr-0 ml-0 lg:ml-8 bg rounded-xl hover:bg-theme-border/30 p-2"
         aria-label="Switch theme"
       >
-        <Icon icon="fa7-solid:moon" />
+        <FaMoon />
       </button>
     );
   }
@@ -82,9 +82,9 @@ export const LandingThemeToggle = () => {
       title={`Current: ${currentThemeMode} → Next: ${nextMode}`}
     >
       {currentThemeMode === "light" ? (
-        <Icon icon="fa7-solid:moon" />
+        <FaMoon />
       ) : (
-        <Icon icon="fa7-solid:sun" />
+        <FaSun />
       )}
     </button>
   );

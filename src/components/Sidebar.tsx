@@ -34,7 +34,7 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="border-r border-background-700 sticky top-[3.75rem] overflow-y-auto py-8 px-5 h-[calc(100vh-3.75rem)]">
+    <aside className="border-r border-background-700 sticky top-15 overflow-y-auto py-8 px-5 h-[calc(100vh-3.75rem)]">
       <nav className="space-y-6">
         {sidebarSections.map((section) => (
           <div key={section.label}>

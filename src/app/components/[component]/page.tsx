@@ -68,7 +68,7 @@ export default function ComponentDetailPage() {
                 {/* Header - Compact */}
                 <div className="space-y-2">
                   <h4 className="text-4xl font-bold text-foreground-50">{component.name}</h4>
-                  <p className="text-foreground-400">{component.description}</p>
+                  <p className="text-md text-foreground-400">{component.description}</p>
                 </div>
 
                 {/* Examples Section - Primary Focus */}

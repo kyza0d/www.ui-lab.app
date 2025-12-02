@@ -50,9 +50,9 @@ export default function ComponentsPage() {
 
                       {/* Component Info */}
                       <div className="p-3 space-y-2">
-                        <h3 className="font-semibold text-foreground-50 group-hover:text-accent-600 transition-colors">
+                        <h4 className="font-semibold text-foreground-50 group-hover:text-accent-600 transition-colors">
                           {component.name}
-                        </h3>
+                        </h4>
                         <p className="text-sm text-foreground-400 line-clamp-2">
                           {component.description}
                         </p>

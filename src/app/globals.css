@@ -9,7 +9,7 @@
   /* Uses CSS variables for flexible sizing */
   --text-xs: clamp(0.750rem, 1.5vw, 0.805rem);
   --text-sm: clamp(0.780rem, 2vw, 0.790rem);
-  --text-md: clamp(0.900rem, 2vw, 0.950rem);
+  --text-md: clamp(0.850rem, 2vw, 0.900rem);
   --text-base: clamp(1.000rem, 2.2vw, 1.125rem);
   --text-lg: clamp(1.125rem, 2.5vw, 1.25rem);
   --text-xl: clamp(1.25rem, 3vw, 1.5rem);
@@ -104,9 +104,14 @@
   --border-width-2: 2px;
   --border-width-4: 4px;
   --border-width-8: 8px;
-
 }
 
+
+.accent-icon {
+  color: var(--color-accent-400, oklch(55.0% 0.075 142.5));
+  width: 23px;
+  height: 23px;
+}
 @layer utilities {
   /* Override rounded utilities to use dynamic CSS variables */
   .rounded {

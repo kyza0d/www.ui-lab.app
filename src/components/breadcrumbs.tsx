@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Icon } from "@iconify/react";
 import { cn } from "@/lib/utils";
+import { FaChevronRight } from "react-icons/fa6";
 
 export interface BreadcrumbItem {
   label: string;
@@ -20,7 +20,7 @@ export function Breadcrumbs({ items, className, sticky = true }: BreadcrumbsProp
     <nav
       className={cn(
         "flex items-center gap-2 text-sm",
-        sticky && "sticky top-[3.75rem] px-8 py-4 bg-background-950 border-b border-background-800 z-40",
+        sticky && "sticky top-15 px-8 py-4 bg-background-950 border-b border-background-800 z-40",
         className
       )}
       aria-label="Breadcrumb"
@@ -29,11 +29,8 @@ export function Breadcrumbs({ items, className, sticky = true }: BreadcrumbsProp
         {items.map((item, index) => (
           <li key={index} className="flex items-center gap-2">
             {index > 0 && (
-              <Icon
-                icon="fa7-solid:chevron-right"
-                width={14}
-                height={14}
-                className="text-foreground-600"
+              <FaChevronRight
+                className="mt-0.5 w-2.5 h-2.5 text-foreground-300"
               />
             )}
             {index === items.length - 1 ? (

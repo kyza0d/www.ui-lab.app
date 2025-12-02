@@ -46,7 +46,7 @@ export function TableOfContents({ items }: TableOfContentsProps) {
   };
 
   return (
-    <aside className="border-l border-background-700 sticky top-[3.75rem] overflow-y-auto py-8 px-5 h-[calc(100vh-3.75rem)] hidden lg:block">
+    <aside className="border-l border-background-700 sticky top-15 overflow-y-auto py-8 px-5 h-[calc(100vh-3.75rem)] hidden lg:block">
       <nav className="space-y-6">
         <div>
           <span className="text-md font-semibold text-foreground-50">On this page</span>
