@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Icon } from "@iconify/react";
+import { FaDownload, FaTrash, FaCheck, FaHeart, FaStar, FaShare, FaEllipsis, FaRocket, FaMinus, FaPlus } from "react-icons/fa6";
 import { ComponentDetail } from "@/types/component";
 import { ControlDef } from "@/components/component-configurator";
 
@@ -91,45 +91,30 @@ export function Example() {
 }`;
 
 const buttonWithIconCode = `import { Button } from "@/components/ui/button";
-import { Icon } from "@iconify/react";
+import { FaDownload, FaTrash } from "react-icons/fa6";
 
 export function Example() {
   return (
     <div className="flex gap-3">
       <Button>
-        <Icon icon="fa7-solid:download" width={16} height={16} className="mr-2" />
+        <FaDownload className="mr-2" />
         Download
       </Button>
       <Button variant="outline">
-        <Icon icon="fa7-solid:trash" width={16} height={16} />
-      </Button>
-    </div>
-  );
-}`;
-
-const buttonGroupCode = `import { Button } from "@/components/ui/button";
-
-export function Example() {
-  return (
-    <div className="flex gap-0 rounded-lg border border-background-700 overflow-hidden">
-      <Button variant="outline" className="rounded-none border-r">
-        Previous
-      </Button>
-      <Button variant="outline" className="rounded-none">
-        Next
+        <FaTrash />
       </Button>
     </div>
   );
 }`;
 
 const buttonFormCode = `import { Button } from "@/components/ui/button";
-import { Icon } from "@iconify/react";
+import { FaCheck } from "react-icons/fa6";
 
 export function Example() {
   return (
     <div className="flex gap-3">
       <Button type="submit">
-        <Icon icon="fa7-solid:check" width={16} height={16} className="mr-2" />
+        <FaCheck className="mr-2" />
         Submit Form
       </Button>
       <Button type="reset" variant="outline">
@@ -140,35 +125,35 @@ export function Example() {
 }`;
 
 const buttonIconOnlyCode = `import { Button } from "@/components/ui/button";
-import { Icon } from "@iconify/react";
+import { FaHeart, FaStar, FaShare, FaEllipsis } from "react-icons/fa6";
 
 export function Example() {
   return (
     <div className="flex gap-2">
       <Button size="sm">
-        <Icon icon="fa7-solid:heart" width={16} height={16} />
+        <FaHeart />
       </Button>
       <Button size="sm" variant="secondary">
-        <Icon icon="fa7-solid:star" width={16} height={16} />
+        <FaStar />
       </Button>
       <Button size="sm" variant="outline">
-        <Icon icon="fa7-solid:share" width={16} height={16} />
+        <FaShare />
       </Button>
       <Button size="sm" variant="ghost">
-        <Icon icon="fa7-solid:ellipsis" width={16} height={16} />
+        <FaEllipsis />
       </Button>
     </div>
   );
 }`;
 
 const buttonCtaCode = `import { Button } from "@/components/ui/button";
-import { Icon } from "@iconify/react";
+import { FaRocket } from "react-icons/fa6";
 
 export function Example() {
   return (
     <div className="space-y-3 max-w-md">
       <Button className="w-full">
-        <Icon icon="fa7-solid:rocket" width={16} height={16} className="mr-2" />
+        <FaRocket className="mr-2" />
         Get Started Now
       </Button>
       <Button variant="outline" className="w-full">
@@ -178,36 +163,18 @@ export function Example() {
   );
 }`;
 
-const buttonDestructiveCode = `import { Button } from "@/components/ui/button";
-import { Icon } from "@iconify/react";
-
-export function Example() {
-  return (
-    <div className="flex gap-3">
-      <Button className="bg-red-600 hover:bg-red-700 active:bg-red-900">
-        <Icon icon="fa7-solid:trash" width={16} height={16} className="mr-2" />
-        Delete Account
-      </Button>
-      <Button variant="outline" className="border-red-700/50 text-red-600 hover:bg-red-950/20">
-        <Icon icon="fa7-solid:warning" width={16} height={16} className="mr-2" />
-        Confirm Delete
-      </Button>
-    </div>
-  );
-}`;
-
 const buttonCompactCode = `import { Button } from "@/components/ui/button";
-import { Icon } from "@iconify/react";
+import { FaMinus, FaPlus } from "react-icons/fa6";
 
 export function Example() {
   return (
     <div className="flex items-center gap-1">
       <Button size="sm" variant="ghost">
-        <Icon icon="fa7-solid:minus" width={14} height={14} />
+        <FaMinus />
       </Button>
       <span className="px-3 py-1 bg-background-800 rounded text-sm">5</span>
       <Button size="sm" variant="ghost">
-        <Icon icon="fa7-solid:plus" width={14} height={14} />
+        <FaPlus />
       </Button>
     </div>
   );
@@ -302,27 +269,11 @@ export const buttonDetail: ComponentDetail = {
       preview: (
         <div className="flex gap-3">
           <Button>
-            <Icon icon="fa7-solid:download" width={16} height={16} className="mr-2" />
+            <FaDownload className="mr-2" />
             Download
           </Button>
           <Button variant="outline">
-            <Icon icon="fa7-solid:trash" width={16} height={16} />
-          </Button>
-        </div>
-      ),
-    },
-    {
-      id: "group",
-      title: "Button Groups",
-      description: "Combine multiple buttons for grouped actions.",
-      code: buttonGroupCode,
-      preview: (
-        <div className="flex gap-0 rounded-lg border border-background-700 overflow-hidden">
-          <Button variant="outline" className="rounded-none border-r">
-            Previous
-          </Button>
-          <Button variant="outline" className="rounded-none">
-            Next
+            <FaTrash />
           </Button>
         </div>
       ),
@@ -335,7 +286,7 @@ export const buttonDetail: ComponentDetail = {
       preview: (
         <div className="flex gap-3">
           <Button type="submit">
-            <Icon icon="fa7-solid:check" width={16} height={16} className="mr-2" />
+            <FaCheck className="mr-2" />
             Submit Form
           </Button>
           <Button type="reset" variant="outline">
@@ -352,16 +303,16 @@ export const buttonDetail: ComponentDetail = {
       preview: (
         <div className="flex gap-2">
           <Button size="sm">
-            <Icon icon="fa7-solid:heart" width={16} height={16} />
+            <FaHeart />
           </Button>
           <Button size="sm" variant="secondary">
-            <Icon icon="fa7-solid:star" width={16} height={16} />
+            <FaStar />
           </Button>
           <Button size="sm" variant="outline">
-            <Icon icon="fa7-solid:share" width={16} height={16} />
+            <FaShare />
           </Button>
           <Button size="sm" variant="ghost">
-            <Icon icon="fa7-solid:ellipsis" width={16} height={16} />
+            <FaEllipsis />
           </Button>
         </div>
       ),
@@ -374,29 +325,11 @@ export const buttonDetail: ComponentDetail = {
       preview: (
         <div className="space-y-3 max-w-md">
           <Button className="w-full">
-            <Icon icon="fa7-solid:rocket" width={16} height={16} className="mr-2" />
+            <FaRocket className="mr-2" />
             Get Started Now
           </Button>
           <Button variant="outline" className="w-full">
             Learn More
-          </Button>
-        </div>
-      ),
-    },
-    {
-      id: "destructive",
-      title: "Destructive Actions",
-      description: "Use red-colored buttons for dangerous operations like deletion.",
-      code: buttonDestructiveCode,
-      preview: (
-        <div className="flex gap-3">
-          <Button className="bg-red-600 hover:bg-red-700 active:bg-red-900">
-            <Icon icon="fa7-solid:trash" width={16} height={16} className="mr-2" />
-            Delete Account
-          </Button>
-          <Button variant="outline" className="border-red-700/50 text-red-600 hover:bg-red-950/20">
-            <Icon icon="fa7-solid:warning" width={16} height={16} className="mr-2" />
-            Confirm Delete
           </Button>
         </div>
       ),
@@ -409,11 +342,11 @@ export const buttonDetail: ComponentDetail = {
       preview: (
         <div className="flex items-center gap-1">
           <Button size="sm" variant="ghost">
-            <Icon icon="fa7-solid:minus" width={14} height={14} />
+            <FaMinus />
           </Button>
           <span className="px-3 py-1 bg-background-800 rounded text-sm">5</span>
           <Button size="sm" variant="ghost">
-            <Icon icon="fa7-solid:plus" width={14} height={14} />
+            <FaPlus />
           </Button>
         </div>
       ),
