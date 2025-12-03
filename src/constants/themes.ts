@@ -1,4 +1,4 @@
-import { type OklchColor, type ShadeScale } from '@/lib/color-utils';
+import { type OklchColor, type ShadeScale, type SemanticColors } from '@/lib/color-utils';
 
 export const DEFAULT_THEME_NAME = "Vitesse";
 export const DEFAULT_THEME_VARIANT = "light";
@@ -10,6 +10,7 @@ export interface SimpleThemeColors {
   backgroundShade?: ShadeScale;
   foregroundShade?: ShadeScale;
   accentShade?: ShadeScale;
+  semantic?: SemanticColors;
 }
 
 export type ThemeColors = SimpleThemeColors
@@ -28,22 +29,65 @@ export const PRESET_THEMES = new Set(["Vitesse"]);
 export const themes: Record<string, ThemeVariants> = {
   "Vitesse": {
     light: {
-      // #FFFFFF background, #999999 foreground
       background: { l: 1, c: 0, h: 0 },
       backgroundShade: 950,
       foreground: { l: 0.6, c: 0, h: 0 },
       foregroundShade: 300,
       accent: { l: 0.6, c: 0, h: 0 },
       accentShade: 500,
+      semantic: {
+        success: {
+          light: { color: { l: 0.90, c: 0.20, h: 142 }, chromaLimit: 0.25 },
+          dark: { color: { l: 0.90, c: 0.20, h: 142 }, chromaLimit: 0.25 },
+          hueRange: { min: 120, max: 160, label: "Green" },
+        },
+        error: {
+          light: { color: { l: 0.90, c: 0.20, h: 25 }, chromaLimit: 0.25 },
+          dark: { color: { l: 0.90, c: 0.20, h: 25 }, chromaLimit: 0.25 },
+          hueRange: { min: 0, max: 40, label: "Red" },
+        },
+        warning: {
+          light: { color: { l: 0.90, c: 0.20, h: 65 }, chromaLimit: 0.25 },
+          dark: { color: { l: 0.90, c: 0.20, h: 65 }, chromaLimit: 0.25 },
+          hueRange: { min: 50, max: 80, label: "Yellow" },
+        },
+        info: {
+          light: { color: { l: 0.90, c: 0.20, h: 255 }, chromaLimit: 0.25 },
+          dark: { color: { l: 0.90, c: 0.20, h: 255 }, chromaLimit: 0.25 },
+          hueRange: { min: 220, max: 280, label: "Blue" },
+        },
+      },
     },
+
     dark: {
-      // #121212 background, #666666 foreground
       background: { l: 0.071, c: 0, h: 0 },
       backgroundShade: 900,
       foreground: { l: 0.4, c: 0, h: 0 },
       foregroundShade: 100,
       accent: { l: 0.4, c: 0, h: 0 },
       accentShade: 500,
+      semantic: {
+        success: {
+          light: { color: { l: 0.90, c: 0.20, h: 142 }, chromaLimit: 0.25 },
+          dark: { color: { l: 0.90, c: 0.20, h: 142 }, chromaLimit: 0.25 },
+          hueRange: { min: 120, max: 160, label: "Green" },
+        },
+        error: {
+          light: { color: { l: 0.90, c: 0.20, h: 25 }, chromaLimit: 0.25 },
+          dark: { color: { l: 0.90, c: 0.20, h: 25 }, chromaLimit: 0.25 },
+          hueRange: { min: 0, max: 40, label: "Red" },
+        },
+        warning: {
+          light: { color: { l: 0.90, c: 0.20, h: 65 }, chromaLimit: 0.25 },
+          dark: { color: { l: 0.90, c: 0.20, h: 65 }, chromaLimit: 0.25 },
+          hueRange: { min: 50, max: 80, label: "Yellow" },
+        },
+        info: {
+          light: { color: { l: 0.90, c: 0.20, h: 255 }, chromaLimit: 0.25 },
+          dark: { color: { l: 0.90, c: 0.20, h: 255 }, chromaLimit: 0.25 },
+          hueRange: { min: 220, max: 280, label: "Blue" },
+        },
+      },
     },
   },
 };
