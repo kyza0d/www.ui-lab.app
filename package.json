@@ -13,6 +13,7 @@
     "@fontsource/geist-mono": "^5.2.7",
     "@fontsource/geist-sans": "^5.2.5",
     "@fontsource/karla": "^5.2.8",
+    "@gsap/react": "^2.1.2",
     "@radix-ui/react-id": "^1.1.1",
     "@radix-ui/react-select": "^2.2.6",
     "class-variance-authority": "^0.7.0",

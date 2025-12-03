@@ -49,13 +49,13 @@ export interface GeneratedTypeScale {
 export function generateThemeConfig(radius: number, borderWidth: number): string {
   // Define the base Tailwind radius scale (in rem)
   const baseRadiusScale = [
-    { name: 'xs', value: 0.125 },
-    { name: 'sm', value: 0.25 },
-    { name: 'base', value: 0.5 },
-    { name: 'md', value: 0.75 },
-    { name: 'lg', value: 1 },
-    { name: 'xl', value: 1.5 },
-    { name: '2xl', value: 2 },
+    { name: 'xs', value: 0.05 },
+    { name: 'sm', value: 0.1 },
+    { name: 'base', value: 0.2 },
+    { name: 'md', value: 0.3 },
+    { name: 'lg', value: 0.5 },
+    { name: 'xl', value: 0.75 },
+    { name: '2xl', value: 1 },
   ];
 
   // Define the base Tailwind border-width scale (in px)
@@ -70,7 +70,7 @@ export function generateThemeConfig(radius: number, borderWidth: number): string
 
   // Scale radius values proportionally
   // Find the closest base value to scale from
-  const baseRadiusRef = 0.5; // 'base' in Tailwind
+  const baseRadiusRef = 0.2; // 'base' in Tailwind
   const radiusScaleFactor = radius / baseRadiusRef;
 
   // Scale border-width values proportionally
@@ -125,31 +125,30 @@ export async function copyToClipboard(text: string): Promise<void> {
 }
 
 /**
- * Applies dynamic theme scales to the DOM
- * Updates all CSS variables so the entire site reflects the new values
+ * Applies dynamic theme scales to the DOM for radius and border-width only
+ * Updates CSS variables for layout-related properties
+ *
+ * Note: Typography scales (font sizes and weights) are handled by applyTypographyStyles
+ * from typography-utils.ts to ensure consistency with the inline script.
+ *
  * @param radius - Base radius in rem (0 - 1.5)
  * @param borderWidth - Base border width in px (0 - 4)
- * @param fontSizeScale - Font size scale factor (0.85 - 1.15, optional)
- * @param fontWeightScale - Font weight scale factor (0.75 - 1.25, optional)
- * Note: Font sizes are normalized based on font size scale for consistent readability
  */
 export function applyDynamicThemeScales(
   radius: number,
-  borderWidth: number,
-  fontSizeScale?: number,
-  fontWeightScale?: number
+  borderWidth: number
 ): void {
   const root = document.documentElement;
 
   // Define the base Tailwind radius scale (in rem)
   const baseRadiusScale = [
-    { name: 'xs', value: 0.125 },
-    { name: 'sm', value: 0.25 },
-    { name: 'base', value: 0.5 },
-    { name: 'md', value: 0.75 },
-    { name: 'lg', value: 1 },
-    { name: 'xl', value: 1.5 },
-    { name: '2xl', value: 2 },
+    { name: 'xs', value: 0.05 },
+    { name: 'sm', value: 0.1 },
+    { name: 'base', value: 0.2 },
+    { name: 'md', value: 0.3 },
+    { name: 'lg', value: 0.5 },
+    { name: 'xl', value: 0.75 },
+    { name: '2xl', value: 1 },
   ];
 
   // Define the base Tailwind border-width scale (in px)
@@ -163,7 +162,7 @@ export function applyDynamicThemeScales(
   ];
 
   // Calculate scale factors
-  const baseRadiusRef = 0.5; // 'base' in Tailwind
+  const baseRadiusRef = 0.2; // 'base' in Tailwind
   const radiusScaleFactor = radius / baseRadiusRef;
 
   const baseBorderRef = 1; // 'base'/'thin' in Tailwind
@@ -183,16 +182,6 @@ export function applyDynamicThemeScales(
     const pxValue = `${scaledValue.toFixed(1)}px`;
     root.style.setProperty(`--border-width-${name}`, pxValue);
   });
-
-  // Apply font size scale if provided
-  if (fontSizeScale !== undefined) {
-    applyDynamicFontSizeScales(fontSizeScale);
-  }
-
-  // Apply font weight scale if provided
-  if (fontWeightScale !== undefined) {
-    applyDynamicFontWeightScales(fontWeightScale);
-  }
 }
 
 /**
@@ -375,4 +364,286 @@ export function generateConfigMessage(radius: number, borderWidth: number): stri
  *    - border, border-2, border-4, etc.
  * All utilities will automatically respect your custom values.
  */`;
+}
+
+/**
+ * Semantic HTML element styles template for global.css
+ */
+const SEMANTIC_HTML_STYLES = `
+h1 {
+  font-size: var(--text-5xl);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+h2 {
+  font-size: var(--text-4xl);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+h3 {
+  font-size: var(--text-3xl);
+  line-height: var(--line-height-snug);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-snug);
+}
+
+h4 {
+  font-size: var(--text-2xl);
+  line-height: var(--line-height-snug);
+  font-weight: var(--font-weight-semibold);
+}
+
+h5 {
+  font-size: var(--text-xl);
+  line-height: var(--line-height-normal);
+  font-weight: var(--font-weight-semibold);
+}
+
+h6 {
+  font-size: var(--text-lg);
+  line-height: var(--line-height-normal);
+  font-weight: var(--font-weight-semibold);
+}
+
+p {
+  font-size: var(--text-base);
+  line-height: var(--line-height-relaxed);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--letter-spacing-normal);
+}
+
+small {
+  font-size: var(--text-sm);
+  line-height: var(--line-height-normal);
+  font-weight: var(--font-weight-normal);
+}
+
+strong,
+b {
+  font-weight: var(--font-weight-bold);
+}
+
+em,
+i {
+  font-style: italic;
+}
+
+a {
+  color: var(--color-foreground-300);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--color-accent-400);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  background-color: var(--color-background-800);
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--radius-xs);
+}
+
+pre {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  background-color: var(--color-background-800);
+  padding: 1rem;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  line-height: var(--line-height-normal);
+}
+
+pre code {
+  background-color: transparent;
+  padding: 0;
+  font-size: inherit;
+}
+
+ul,
+ol {
+  margin-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+li {
+  margin-bottom: 0.5rem;
+  line-height: var(--line-height-normal);
+}
+
+blockquote {
+  border-left: 4px solid var(--color-accent-500);
+  padding-left: 1rem;
+  margin-left: 0;
+  color: var(--color-foreground-400);
+  font-style: italic;
+  line-height: var(--line-height-relaxed);
+  font-size: var(--text-lg);
+}`;
+
+/**
+ * Generates typography CSS with clamp() values based on type scale ratio
+ */
+function generateTypographyCSS(
+  typeSizeRatio: number,
+  fontSizeScale: number
+): string {
+  const typeScale = generateTypeScaleFromRatio(typeSizeRatio, fontSizeScale);
+  const lines: string[] = [];
+
+  typeScale.forEach(({ name, minSize, fluidVw, maxSize }) => {
+    const clampValue = `clamp(${minSize.toFixed(3)}rem, ${fluidVw.toFixed(2)}vw, ${maxSize.toFixed(3)}rem)`;
+    lines.push(`  --text-${name}: ${clampValue};`);
+  });
+
+  return lines.join('\n');
+}
+
+/**
+ * Generates color palette CSS from theme colors
+ */
+function generateColorPaletteCSS(
+  colors: any,
+  mode: "light" | "dark"
+): string {
+  const { generateThemePalettes } = require('./color-utils');
+
+  const palettes = generateThemePalettes(
+    colors.background,
+    colors.foreground,
+    colors.accent,
+    mode
+  );
+
+  const lines: string[] = [];
+  const paletteNames = ['background', 'foreground', 'accent'] as const;
+  const shades = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const;
+
+  paletteNames.forEach((paletteName) => {
+    const palette = palettes[paletteName];
+
+    shades.forEach((shade) => {
+      const color = palette[shade];
+      if (color) {
+        const oklchString = `oklch(${(color.l * 100).toFixed(1)}% ${color.c.toFixed(3)} ${color.h.toFixed(1)})`;
+        lines.push(`  --color-${paletteName}-${shade}: var(--${paletteName}-${shade}, ${oklchString});`);
+      }
+    });
+  });
+
+  return lines.join('\n');
+}
+
+/**
+ * Generates font weight CSS with scaled values
+ */
+function generateFontWeightCSS(fontWeightScale: number): string {
+  const weights = [
+    { name: 'thin', value: 100 },
+    { name: 'extralight', value: 200 },
+    { name: 'light', value: 300 },
+    { name: 'normal', value: 400 },
+    { name: 'medium', value: 500 },
+    { name: 'semibold', value: 600 },
+    { name: 'bold', value: 700 },
+    { name: 'extrabold', value: 800 },
+    { name: 'black', value: 900 },
+  ];
+
+  const baseWeightRef = 400;
+  const lines: string[] = [];
+
+  weights.forEach(({ name, value }) => {
+    const offset = value - baseWeightRef;
+    const scaledValue = baseWeightRef + offset * fontWeightScale;
+    const clampedValue = Math.max(100, Math.min(900, Math.round(scaledValue)));
+    lines.push(`  --font-weight-${name}: ${clampedValue};`);
+  });
+
+  return lines.join('\n');
+}
+
+/**
+ * Generates radius scale CSS with proportional scaling
+ */
+function generateRadiusScaleCSS(radius: number): string {
+  const baseRadiusScale = [
+    { name: 'xs', value: 0.05 },
+    { name: 'sm', value: 0.1 },
+    { name: 'base', value: 0.2 },
+    { name: 'md', value: 0.3 },
+    { name: 'lg', value: 0.5 },
+    { name: 'xl', value: 0.75 },
+    { name: '2xl', value: 1 },
+  ];
+
+  const baseRadiusRef = 0.2;
+  const radiusScaleFactor = radius / baseRadiusRef;
+  const lines: string[] = [];
+
+  baseRadiusScale.forEach(({ name, value }) => {
+    const scaledValue = value * radiusScaleFactor;
+    const remValue = scaledValue > 100 ? '9999px' : `${scaledValue.toFixed(3)}rem`;
+    lines.push(`  --radius-${name}: ${remValue};`);
+  });
+
+  lines.push(`  --radius-full: 9999px;`);
+
+  return lines.join('\n');
+}
+
+/**
+ * Generates a complete @theme block with all design system values
+ * This is the main export function for the configuration page
+ */
+export function generateFullThemeConfig(
+  colors: any,
+  mode: "light" | "dark",
+  typeSizeRatio: number,
+  fontSizeScale: number,
+  fontWeightScale: number,
+  radius: number,
+  borderWidth: number,
+  spacingScale: number
+): string {
+  const typographyCSS = generateTypographyCSS(typeSizeRatio, fontSizeScale);
+  const colorCSS = generateColorPaletteCSS(colors, mode);
+  const fontWeightCSS = generateFontWeightCSS(fontWeightScale);
+  const radiusCSS = generateRadiusScaleCSS(radius);
+
+  return `@import "tailwindcss";
+
+@theme {
+${typographyCSS}
+
+  --line-height-tight: 1.25;
+  --line-height-snug: 1.375;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.65;
+  --line-height-loose: 2;
+
+  --letter-spacing-tight: -0.01em;
+  --letter-spacing-snug: -0.01em;
+  --letter-spacing-normal: 0;
+  --letter-spacing-wide: 0.05em;
+
+${colorCSS}
+
+${fontWeightCSS}
+
+  --spacing-scale: ${spacingScale.toFixed(2)};
+  --spacing: calc(4px * var(--spacing-scale));
+
+${radiusCSS}
+
+  --default-border-width: ${borderWidth}px;
+}
+
+${SEMANTIC_HTML_STYLES}`;
 }

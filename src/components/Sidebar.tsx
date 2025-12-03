@@ -34,7 +34,7 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="border-r border-background-700 sticky top-15 overflow-y-auto py-8 px-5 h-[calc(100vh-3.75rem)]">
+    <aside className="border-r min-w-60 border-background-700 sticky top-15 overflow-y-auto py-8 px-5 h-[calc(100vh-3.75rem)]">
       <nav className="space-y-6">
         {sidebarSections.map((section) => (
           <div key={section.label}>
@@ -52,7 +52,7 @@ export function Sidebar() {
                     key={item.id}
                     href={href}
                     className={cn(
-                      "block px-2 py-1.5 text-sm rounded",
+                      "block px-2 py-1.5 text-sm rounded-md",
                       active
                         ? "text-accent-600 bg-background-800"
                         : "text-foreground-400 hover:text-foreground-300"

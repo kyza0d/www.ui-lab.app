@@ -8,7 +8,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 
 export default function ComponentsPage() {
   return (
-    <div className="grid grid-cols-[14%_1fr]">
+    <div className="grid grid-cols-[auto_1fr]">
       <Sidebar />
 
       <div>
@@ -20,7 +20,7 @@ export default function ComponentsPage() {
           ]}
         />
 
-        <div className="w-full bg-background-950 mx-auto max-w-5xl">
+        <div className="w-full bg-background-950 mx-auto max-w-7xl">
           <main className="w-full">
             <div className="px-8 py-8 space-y-8">
               {/* Page Header */}
@@ -38,19 +38,19 @@ export default function ComponentsPage() {
                     <div
                       className={cn(
                         "h-full rounded-xl border border-background-700 overflow-hidden",
-                        "hover:border-background-600 transition-colors",
+                        "hover:border-background-600",
                         "cursor-pointer group",
                         "flex flex-col"
                       )}
                     >
                       {/* Component Preview */}
-                      <div className="flex items-center justify-center min-h-30 bg-background-900 border-b border-background-700 group-hover:border-background-600 transition-colors">
+                      <div className="px-2 flex items-center justify-center min-h-30 bg-background-900 border-b border-background-700 group-hover:border-background-600">
                         {component.preview}
                       </div>
 
                       {/* Component Info */}
                       <div className="p-3 space-y-2">
-                        <h4 className="font-semibold text-foreground-50 group-hover:text-accent-600 transition-colors">
+                        <h4 className="font-semibold text-foreground-50 group-hover:text-foreround-50">
                           {component.name}
                         </h4>
                         <p className="text-sm text-foreground-400 line-clamp-2">

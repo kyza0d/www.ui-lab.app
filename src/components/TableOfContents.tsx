@@ -56,7 +56,7 @@ export function TableOfContents({ items }: TableOfContentsProps) {
                 key={item.id}
                 onClick={() => handleClick(item.id)}
                 className={cn(
-                  "w-full text-left text-sm px-2 py-1.5 rounded transition-colors",
+                  "w-full text-left text-sm px-2 py-1.5 rounded-md transition-colors",
                   activeId === item.id
                     ? "text-foreground-50 bg-background-800"
                     : "text-foreground-400 hover:text-foreground-300"

@@ -24,12 +24,14 @@ export const LandingThemeToggle = () => {
   }, [isThemeInitialized]);
 
   const applyTheme = (colors: SimpleThemeColors, mode: "light" | "dark") => {
-    // Generate complete color palettes
+    // Generate complete color palettes including semantic colors
     const palettes = generateThemePalettes(
       colors.background,
       colors.foreground,
       colors.accent,
-      mode
+      mode,
+      0,
+      colors.semantic
     );
 
     // Convert palettes to CSS variables
@@ -37,7 +39,17 @@ export const LandingThemeToggle = () => {
     const fgVars = paletteToCssVars("foreground", palettes.foreground);
     const accentVars = paletteToCssVars("accent", palettes.accent);
 
-    const allColorVars = { ...bgVars, ...fgVars, ...accentVars };
+    let allColorVars = { ...bgVars, ...fgVars, ...accentVars };
+
+    // Add semantic colors if available
+    if (palettes.semantic) {
+      const successVars = paletteToCssVars("success", palettes.semantic.success);
+      const errorVars = paletteToCssVars("error", palettes.semantic.error);
+      const warningVars = paletteToCssVars("warning", palettes.semantic.warning);
+      const infoVars = paletteToCssVars("info", palettes.semantic.info);
+
+      allColorVars = { ...allColorVars, ...successVars, ...errorVars, ...warningVars, ...infoVars };
+    }
 
     // Apply CSS variables
     Object.entries(allColorVars).forEach(([varName, value]) => {
@@ -64,7 +76,7 @@ export const LandingThemeToggle = () => {
   if (!isClient) {
     return (
       <button
-        className="z-[250] cursor-pointer mr-4 lg:mr-0 ml-0 lg:ml-8 bg rounded-xl hover:bg-theme-border/30 p-2"
+        className="z-[250] cursor-pointer mr-2 rounded-xl hover:bg-theme-border/30 p-2"
         aria-label="Switch theme"
       >
         <FaMoon />
@@ -77,7 +89,7 @@ export const LandingThemeToggle = () => {
   return (
     <button
       onClick={toggleTheme}
-      className="z-[250] cursor-pointer mr-4 lg:mr-0 ml-0 lg:ml-8 bg rounded-xl hover:bg-theme-border/30 p-2"
+      className="z-[250] cursor-pointer mr-4 rounded-xl hover:bg-theme-border/30 p-2"
       aria-label={`Switch to ${nextMode} theme`}
       title={`Current: ${currentThemeMode} → Next: ${nextMode}`}
     >

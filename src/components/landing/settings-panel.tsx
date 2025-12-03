@@ -1,17 +1,56 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, memo } from "react";
 import { useHeader } from "@/lib/header-context";
-import { FaPalette, FaFont, FaRulerCombined, FaChevronDown, FaCopy } from "react-icons/fa6";
-import { themes } from "@/constants/themes";
-import { generateThemePalettes, paletteToCssVars, type OklchColor } from "@/lib/color-utils";
-import { cachePalette } from "@/lib/palette-cache";
-import { saveThemePreferences, type ThemePreferences } from "@/lib/theme-persistence";
-import { generateThemeConfig, copyToClipboard, applyDynamicThemeScales, applyDynamicFontSizeScales, applyDynamicFontWeightScales, applyDynamicFontSizeScalesWithRatio, getScaleName } from "@/lib/config-generator";
-import { FaXmark } from "react-icons/fa6";
+import { FaPalette, FaFont, FaRulerCombined, FaChevronDown, FaCopy, FaXmark } from "react-icons/fa6";
+import { themes, type SimpleThemeColors } from "@/constants/themes";
+import { type OklchColor, type SemanticColorType, type HueRange } from "@/lib/color-utils";
+import { getScaleName } from "@/lib/config-generator";
+import { useThemeStorage, type TypographyConfig, type LayoutConfig } from "@/hooks/use-theme-storage";
+import { useThemeConfiguration } from "@/hooks/use-theme-configuration";
 
-// Types for our new configuration options
+// Types for configuration options
 type ConfigTab = "colors" | "typography" | "layout";
+
+interface TabButtonProps {
+  isActive: boolean;
+  onClick: () => void;
+  icon: React.ComponentType<{ size?: number }>;
+  label: string;
+}
+
+interface ColorRowProps {
+  type: "background" | "foreground" | "accent" | "success" | "error" | "warning" | "info";
+  color: OklchColor;
+  isExpanded: boolean;
+  onToggle: () => void;
+  onChange: (color: OklchColor) => void;
+  chromaLimit?: number;
+  onChromaLimitChange?: (limit: number) => void;
+  hueRange?: HueRange;
+}
+
+interface SliderControlProps {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  unit: string;
+  onChange: (value: number) => void;
+}
+
+interface TypeScaleSliderProps {
+  value?: number;
+  onChange: (ratio: number) => void;
+  fontSizeScale: number;
+}
+
+interface ColorPickerProps {
+  color: OklchColor;
+  onChange: (color: OklchColor) => void;
+  hueRange?: HueRange;
+}
 
 export const SettingsPanel = () => {
   const {
@@ -34,6 +73,7 @@ export const SettingsPanel = () => {
     spacingScale,
     setSpacingScale,
     currentThemeMode,
+    isThemeInitialized,
   } = useHeader();
 
   const panelRef = useRef<HTMLDivElement>(null);
@@ -43,65 +83,89 @@ export const SettingsPanel = () => {
   // State
   const [activeTab, setActiveTab] = useState<ConfigTab>("colors");
   const [localColors, setLocalColors] = useState(currentThemeColors || themes["Vitesse"].dark);
-  const [expandedColor, setExpandedColor] = useState<"accent" | "background" | "foreground" | null>(null);
+  const [expandedColor, setExpandedColor] = useState<"accent" | "background" | "foreground" | "success" | "error" | "warning" | "info" | null>(null);
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
 
+  // Sync local state with context when theme loads from storage
   useEffect(() => {
-    if (!currentThemeColors) {
-      const defaultColors = themes["Vitesse"].dark;
-      setLocalColors(defaultColors);
-      setCurrentThemeColors(defaultColors);
-    } else {
+    if (isThemeInitialized && currentThemeColors) {
       setLocalColors(currentThemeColors);
     }
-  }, [currentThemeColors, setCurrentThemeColors]);
+  }, [isThemeInitialized, currentThemeColors]);
 
-  const applyTheme = (colors: typeof localColors) => {
-    const palettes = generateThemePalettes(colors.background, colors.foreground, colors.accent, currentThemeMode);
-
-    const bgVars = paletteToCssVars("background", palettes.background);
-    const fgVars = paletteToCssVars("foreground", palettes.foreground);
-    const accentVars = paletteToCssVars("accent", palettes.accent);
-    const allColorVars = { ...bgVars, ...fgVars, ...accentVars };
-
-    Object.entries(allColorVars).forEach(([varName, value]) => {
-      document.documentElement.style.setProperty(varName, value);
+  // Use the storage hook to handle all persistence operations
+  const { applyAndPersistColors, applyAndPersistTypography, applyAndPersistLayout } =
+    useThemeStorage({
+      onColorsChange: setCurrentThemeColors,
+      onTypographyChange: (config) => {
+        setFontSizeScale(config.fontSizeScale);
+        setFontWeightScale(config.fontWeightScale);
+        setTypeSizeRatio(config.typeSizeRatio);
+      },
+      onLayoutChange: (config) => {
+        setRadius(config.radius);
+        setBorderWidth(config.borderWidth);
+        setSpacingScale(config.spacingScale);
+      },
+      currentThemeMode,
     });
 
-    cachePalette(colors, allColorVars);
-    setCurrentThemeColors(colors);
-  };
+  // Use theme configuration hook to apply typography/layout DOM updates
+  useThemeConfiguration({
+    typography: {
+      fontSizeScale,
+      fontWeightScale,
+      typeSizeRatio,
+    },
+    layout: {
+      radius,
+      borderWidth,
+      spacingScale,
+    },
+  });
 
-  const handleColorChange = (type: "background" | "foreground" | "accent", newColor: OklchColor) => {
-    const updated = { ...localColors, [type]: newColor };
-    setLocalColors(updated);
-    applyTheme(updated);
-  };
+  // Handle color changes: update local state and persist immediately
+  const handleColorChange = (type: "background" | "foreground" | "accent" | SemanticColorType, newColor: OklchColor) => {
+    const updated = { ...localColors };
 
-  // --- Real-time CSS Variable updates for Layout/Typo ---
-  // Apply dynamic theme scales globally to the entire site
-  useEffect(() => {
-    applyDynamicThemeScales(radius, borderWidth, fontSizeScale, fontWeightScale);
-    applyDynamicFontSizeScalesWithRatio(typeSizeRatio, fontSizeScale);
-    document.documentElement.style.setProperty("--font-size-scale", `${fontSizeScale}`);
-    document.documentElement.style.setProperty("--spacing-scale", `${spacingScale}`);
-  }, [radius, fontSizeScale, typeSizeRatio, spacingScale, borderWidth, fontWeightScale]);
-
-  // --- Persist theme preferences when any value changes ---
-  useEffect(() => {
-    if (localColors) {
-      const prefs: ThemePreferences = {
-        colors: localColors,
-        typography: { fontSizeScale, fontWeightScale, typeSizeRatio },
-        layout: { radius, borderWidth, spacingScale },
-        mode: currentThemeMode,
+    if (type === "background" || type === "foreground" || type === "accent") {
+      (updated as any)[type] = newColor;
+    } else {
+      // Semantic color - update both light and dark modes
+      if (!updated.semantic) {
+        updated.semantic = {} as any;
+      }
+      const existing = (updated.semantic as any)[type] || { light: {}, dark: {} };
+      (updated.semantic as any)[type] = {
+        ...existing,
+        light: { ...existing.light, color: newColor },
+        dark: { ...existing.dark, color: newColor },
       };
-      saveThemePreferences(prefs);
     }
-  }, [localColors, fontSizeScale, fontWeightScale, typeSizeRatio, radius, borderWidth, spacingScale, currentThemeMode]);
+
+    console.debug(`[SettingsPanel] Color changed - ${type}:`, newColor);
+    setLocalColors(updated);
+    // Persist to localStorage and apply to DOM immediately
+    applyAndPersistColors(updated);
+  };
+
+  const handleChromaLimitChange = (type: SemanticColorType, chromaLimit: number) => {
+    const updated = { ...localColors };
+    if (!updated.semantic) {
+      updated.semantic = {} as any;
+    }
+    const existing = (updated.semantic as any)[type] || { light: {}, dark: {} };
+    (updated.semantic as any)[type] = {
+      ...existing,
+      light: { ...existing.light, chromaLimit },
+      dark: { ...existing.dark, chromaLimit },
+    };
+    setLocalColors(updated);
+    // Persist to localStorage and apply to DOM immediately
+    applyAndPersistColors(updated);
+  };
 
 
-  // --- Drag Logic ---
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest("[data-drag-handle]")) {
       setIsDragging(true);
@@ -139,9 +203,9 @@ export const SettingsPanel = () => {
     <div
       ref={panelRef}
       className={`
-        fixed z-[300] w-[320px] h-[450px]
-        bg-background-900/80 backdrop-blur-2xl
-        rounded-[12px] 
+        fixed z-[300] w-[400px] h-fit
+        bg-background-900
+        rounded-[12px] px-[6px]
         border-[2px] border-background-700
         shadow-[0_0_0_1px_rgba(0,0,0,0.1),0_20px_50px_-12px_rgba(0,0,0,0.5)]
         overflow-hidden select-none
@@ -152,12 +216,9 @@ export const SettingsPanel = () => {
     >
       <div
         data-drag-handle
-        className="pt-[8px] px-[10px] cursor-grab active:cursor-grabbing"
+        className="pt-[8px] cursor-grab active:cursor-grabbing"
       >
-        <div className="flex items-center justify-between mb-[12px]">
-          <div className="flex items-center gap-[4px] px-[10px]">
-            <span className="text-[12px] font-bold text-foreground-300 tracking-wide uppercase">Design</span>
-          </div>
+        <div className="flex items-center justify-end mb-[12px]">
           <button
             onClick={() => setIsSettingsPanelOpen(false)}
             className="w-[24px] h-[24px] hover:text-foreground-100 cursor-pointer flex items-center justify-center rounded-[6px] hover:bg-background-700 text-foreground-400 transition-colors"
@@ -197,10 +258,10 @@ export const SettingsPanel = () => {
           />
         </div>
       </div>
-      <div className="p-[12px] pt-[10px] space-y-[10px] min-h-[280px]">
+      <div className="pt-[10px] space-y-[10px] min-h-[280px]">
         {activeTab === "colors" && (
           <div className="space-y-[8px] animate-in fade-in slide-in-from-right-2 duration-300">
-            {(["accent", "background", "foreground"] as const).map((colorType) => (
+            {(["background", "foreground", "accent"] as const).map((colorType) => (
               <ColorRow
                 key={colorType}
                 type={colorType}
@@ -210,6 +271,34 @@ export const SettingsPanel = () => {
                 onChange={(c: OklchColor) => handleColorChange(colorType, c)}
               />
             ))}
+            {/* Semantic Colors Section */}
+            <div className="pt-[8px] mt-[4px] border-t border-background-700">
+              <div className="text-[10px] font-bold text-foreground-500 px-[8px] mb-[8px]">Semantic</div>
+              {(["success", "error", "warning", "info"] as const).map((colorType) => {
+                const semanticConfig = localColors.semantic?.[colorType];
+                // Get color from current theme mode
+                const modeConfig = currentThemeMode === "light" ? semanticConfig?.light : semanticConfig?.dark;
+                const semanticColor = modeConfig?.color;
+                const chromaLimit = modeConfig?.chromaLimit ?? 0.025;
+                const hueRange = semanticConfig?.hueRange;
+
+                if (!semanticColor) return null;
+
+                return (
+                  <ColorRow
+                    key={colorType}
+                    type={colorType}
+                    color={semanticColor}
+                    isExpanded={expandedColor === colorType}
+                    onToggle={() => setExpandedColor(expandedColor === colorType ? null : colorType)}
+                    onChange={(c: OklchColor) => handleColorChange(colorType, c)}
+                    chromaLimit={chromaLimit}
+                    onChromaLimitChange={(limit) => handleChromaLimitChange(colorType, limit)}
+                    hueRange={hueRange}
+                  />
+                );
+              })}
+            </div>
           </div>
         )}
 
@@ -217,7 +306,13 @@ export const SettingsPanel = () => {
           <div className="space-y-[18px] py-[8px] animate-in fade-in slide-in-from-right-2 duration-300">
             <TypeScaleSlider
               value={typeSizeRatio}
-              onChange={setTypeSizeRatio}
+              onChange={(ratio) => {
+                applyAndPersistTypography({
+                  fontSizeScale,
+                  fontWeightScale,
+                  typeSizeRatio: ratio,
+                });
+              }}
               fontSizeScale={fontSizeScale}
             />
             <SliderControl
@@ -225,21 +320,26 @@ export const SettingsPanel = () => {
               value={fontSizeScale}
               min={0.85} max={1.15} step={0.05}
               unit="x"
-              onChange={setFontSizeScale}
+              onChange={(scale) => {
+                applyAndPersistTypography({
+                  fontSizeScale: scale,
+                  fontWeightScale,
+                  typeSizeRatio,
+                });
+              }}
             />
-            {/* Visual Preview */}
-            <div className="p-[8px] rounded-[10px] bg-background-800/30 border-[2px] border-background-700 space-y-[6px]">
-              <p className="text-sm text-foreground-100 font-medium">The quick brown fox</p>
-              <p className="text-xs text-foreground-400 leading-relaxed">
-                Typography settings affect readability and visual hierarchy across the interface.
-              </p>
-            </div>
             <SliderControl
               label="Weight Scale"
               value={fontWeightScale}
               min={0.75} max={1.25} step={0.05}
               unit="x"
-              onChange={setFontWeightScale}
+              onChange={(scale) => {
+                applyAndPersistTypography({
+                  fontSizeScale,
+                  fontWeightScale: scale,
+                  typeSizeRatio,
+                });
+              }}
             />
           </div>
         )}
@@ -251,35 +351,40 @@ export const SettingsPanel = () => {
               value={radius}
               min={0} max={1.5} step={0.1}
               unit="rem"
-              onChange={setRadius}
+              onChange={(value) => {
+                applyAndPersistLayout({
+                  radius: value,
+                  borderWidth,
+                  spacingScale,
+                });
+              }}
             />
             <SliderControl
               label="Border Width"
               value={borderWidth}
               min={0} max={4} step={0.5}
               unit="px"
-              onChange={setBorderWidth}
+              onChange={(value) => {
+                applyAndPersistLayout({
+                  radius,
+                  borderWidth: value,
+                  spacingScale,
+                });
+              }}
             />
             <SliderControl
               label="Spacing Density"
               value={spacingScale}
               min={0.75} max={1.25} step={0.05}
               unit="x"
-              onChange={setSpacingScale}
-            />
-            {/* Copy Configuration Button */}
-            <button
-              onClick={async () => {
-                const config = generateThemeConfig(radius, borderWidth);
-                await copyToClipboard(config);
-                setCopyFeedback('Copied!');
-                setTimeout(() => setCopyFeedback(null), 2000);
+              onChange={(value) => {
+                applyAndPersistLayout({
+                  radius,
+                  borderWidth,
+                  spacingScale: value,
+                });
               }}
-              className="cursor-pointer w-full mt-[40px] py-[10px] px-[18px] rounded-[10px] bg-background-800 hover:bg-background-700 border-[2px] border-background-700 hover:border-background-600 text-background-300 hover:text-foreground-300 transition-colors text-[13px] font-medium flex items-center justify-center gap-[10px]"
-            >
-              <FaCopy size={12} />
-              {copyFeedback || 'Copy Configuration'}
-            </button>
+            />
           </div>
         )}
       </div>
@@ -288,22 +393,22 @@ export const SettingsPanel = () => {
 };
 
 
-function TabButton({ isActive, onClick, icon: Icon, label }: { isActive: boolean; onClick: () => void; icon: React.ComponentType<any>; label: string }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`
-        relative z-10 cursor-pointer py-[7px] rounded-[10px] flex items-center justify-center gap-[10px] transition-colors duration-200
-        ${isActive ? "text-foreground-100" : "text-foreground-500 hover:text-foreground-300"}
-      `}
-    >
-      <Icon size={14} />
-      <span className="text-[0.72rem] font-[700]">{label}</span>
-    </button>
-  );
-}
+const TabButton = memo(({ isActive, onClick, icon: Icon, label }: TabButtonProps) => (
+  <button
+    onClick={onClick}
+    className={`
+      relative z-10 cursor-pointer py-[7px] rounded-[10px] flex items-center justify-center gap-[10px] transition-colors duration-200
+      ${isActive ? "text-foreground-100" : "text-foreground-500 hover:text-foreground-300"}
+    `}
+  >
+    <Icon size={14} />
+    <span className="text-[12px] font-[700]">{label}</span>
+  </button>
+));
 
-function ColorRow({ type, color, isExpanded, onToggle, onChange }: any) {
+const ColorRow = memo(({ type, color, isExpanded, onToggle, onChange, chromaLimit, onChromaLimitChange, hueRange }: ColorRowProps) => {
+  const isSemanticColor = ["success", "error", "warning", "info"].includes(type);
+
   return (
     <div className={`
       group relative rounded-[12px] transition-all duration-300 overflow-hidden border-[2px]
@@ -318,7 +423,7 @@ function ColorRow({ type, color, isExpanded, onToggle, onChange }: any) {
         <div className="flex-1 text-left">
           <div className="text-[12px] font-medium text-foreground-200 capitalize leading-none mb-[4px]">{type}</div>
           <div className="text-[12px] text-foreground-500 opacity-60">
-            {Math.round(color.l * 100)}% / {color.c.toFixed(2)}
+            {Math.round(color.l * 100)}% / {color.c.toFixed(2)}{isSemanticColor && chromaLimit ? ` (max: ${chromaLimit.toFixed(3)})` : ""} {hueRange && `(${hueRange.label})`}
           </div>
         </div>
         <FaChevronDown size={10} className={`text-foreground-500 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
@@ -326,36 +431,45 @@ function ColorRow({ type, color, isExpanded, onToggle, onChange }: any) {
 
       <div className={`
         transition-all duration-300 ease-in-out
-        ${isExpanded ? "max-h-[160px] opacity-100 pb-[10px]" : "max-h-0 opacity-0"}
+        ${isExpanded ? "max-h-[240px] opacity-100 pb-[10px]" : "max-h-0 opacity-0"}
       `}>
-        <ColorPicker color={color} onChange={onChange} />
+        <ColorPicker color={color} onChange={onChange} hueRange={hueRange} />
+        {isSemanticColor && onChromaLimitChange && chromaLimit !== undefined && (
+          <div className="px-[8px] pt-[8px]">
+            <SliderControl
+              label="Chroma Limit"
+              value={chromaLimit}
+              min={0.005}
+              max={0.05}
+              step={0.001}
+              unit=""
+              onChange={onChromaLimitChange}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
-}
+});
 
-function SliderControl({ label, value, min, max, step, unit, onChange }: any) {
-  // Calculate percentage for gradient track
+const SliderControl = memo(({ label, value, min, max, step, unit, onChange }: SliderControlProps) => {
   const percentage = ((value - min) / (max - min)) * 100;
 
   return (
     <div className="space-y-[8px]">
-      <div className="flex justify-between items-center px-[2px]">
-        <label className="text-[12px] font-medium text-foreground-300">{label}</label>
-        <span className="text-[12px] text-foreground-500 bg-background-800 px-[6px] py-[3px] rounded-[8px] border-[2px] border-background-700">
+      <div className="flex justify-between items-center">
+        <label className="text-[12px] font-semibold text-foreground-300">{label}</label>
+        <span className="text-[12px] text-foreground-500 bg-background-800 px-[9px] py-[3px] rounded-[8px] border-[2px] border-background-700">
           {value}{unit}
         </span>
       </div>
       <div className="group relative h-[4px] flex items-center">
-        {/* Track Background */}
         <div className="absolute w-full h-[4px] bg-background-800 rounded-[2px] overflow-hidden border[2px] border-background-700">
-          {/* Active Fill */}
           <div
             className="h-full bg-background-200"
             style={{ width: `${percentage}%` }}
           />
         </div>
-        {/* Input */}
         <input
           type="range"
           min={min}
@@ -365,7 +479,6 @@ function SliderControl({ label, value, min, max, step, unit, onChange }: any) {
           onChange={(e) => onChange(parseFloat(e.target.value))}
           className="absolute w-full h-full opacity-0 cursor-pointer z-10"
         />
-        {/* Custom Thumb */}
         <div
           className="absolute h-[12px] w-[12px] bg-foreground-100 rounded-[10px] border-[2px] border-background-700 pointer-events-none transition-transform duration-100 ease-out group-active:scale-110"
           style={{ left: `calc(${percentage}% - 8px)` }}
@@ -373,11 +486,10 @@ function SliderControl({ label, value, min, max, step, unit, onChange }: any) {
       </div>
     </div>
   );
-}
+});
 
-function TypeScaleSlider({ value, onChange, fontSizeScale }: { value?: number; onChange: (ratio: number) => void; fontSizeScale: number }) {
-  const ratio = value ?? 1.125;
-  // New conservative range: 1.067 - 1.2
+const TypeScaleSlider = memo(({ value, onChange, fontSizeScale }: TypeScaleSliderProps) => {
+  const ratio = value ?? 1.2;
   const percentage = ((ratio - 1.067) / (1.2 - 1.067)) * 100;
   const scaleName = getScaleName(ratio);
 
@@ -385,20 +497,17 @@ function TypeScaleSlider({ value, onChange, fontSizeScale }: { value?: number; o
     <div className="space-y-[8px]">
       <div className="flex justify-between items-center px-[2px]">
         <label className="text-[12px] font-medium text-foreground-300">Type Scale</label>
-        <span className="text-[12px] text-foreground-500 bg-background-800 px-[6px] py-[3px] rounded-[8px] border-[2px] border-background-700">
+        <span className="text-[12px] text-foreground-500 bg-background-800 px-[9px] py-[3px] rounded-[8px] border-[2px] border-background-700">
           {scaleName} - {ratio.toFixed(3)}
         </span>
       </div>
       <div className="group relative h-[4px] flex items-center">
-        {/* Track Background */}
         <div className="absolute w-full h-[4px] bg-background-800 rounded-[2px] overflow-hidden border[2px] border-background-700">
-          {/* Active Fill */}
           <div
             className="h-full bg-background-200"
             style={{ width: `${percentage}%` }}
           />
         </div>
-        {/* Input */}
         <input
           type="range"
           min="1.067"
@@ -408,7 +517,6 @@ function TypeScaleSlider({ value, onChange, fontSizeScale }: { value?: number; o
           onChange={(e) => onChange(parseFloat(e.target.value))}
           className="absolute w-full h-full opacity-0 cursor-pointer z-10"
         />
-        {/* Custom Thumb */}
         <div
           className="absolute h-[12px] w-[12px] bg-foreground-100 rounded-[10px] border-[2px] border-background-700 pointer-events-none transition-transform duration-100 ease-out group-active:scale-110"
           style={{ left: `calc(${percentage}% - 8px)` }}
@@ -416,47 +524,97 @@ function TypeScaleSlider({ value, onChange, fontSizeScale }: { value?: number; o
       </div>
     </div>
   );
-}
+});
 
-function ColorPicker({ color, onChange }: { color: OklchColor; onChange: (c: OklchColor) => void }) {
-  const satLumRef = useRef<HTMLDivElement>(null);
-  const bgGradient = `
-    linear-gradient(to top, oklch(0% ${color.c} ${color.h}), oklch(100% ${color.c} ${color.h})),
-    linear-gradient(to right, oklch(50% 0 ${color.h}), oklch(50% 0.3 ${color.h}))
-  `;
-
-  const handleSatLumChange = (clientX: number, clientY: number) => {
-    if (!satLumRef.current) return;
-    const rect = satLumRef.current.getBoundingClientRect();
-    const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
-    const y = Math.max(0, Math.min(rect.height, clientY - rect.top));
-    onChange({ ...color, c: (x / rect.width) * 0.3, l: 1 - (y / rect.height) });
+const ColorPicker = memo(({ color, onChange, hueRange }: ColorPickerProps) => {
+  const constrainHue = (hue: number): number => {
+    if (!hueRange) return hue;
+    return Math.max(hueRange.min, Math.min(hueRange.max, hue));
   };
 
   return (
-    <div className="space-y-[8px] pt-[8px]">
-      <div
-        ref={satLumRef}
-        className="relative w-full h-[80px] cursor-crosshair ring-1 ring-black/10 overflow-hidden"
-        style={{ background: bgGradient, backgroundBlendMode: 'overlay' }}
-        onMouseDown={(e) => {
-          handleSatLumChange(e.clientX, e.clientY);
-          const move = (ev: MouseEvent) => handleSatLumChange(ev.clientX, ev.clientY);
-          const up = () => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); };
-          window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
-        }}
-      >
-        <div className="absolute w-[10px] h-[10px] bg-transparent transform -translate-x-1/2 -translate-y-1/2 pointer-events-none"
-          style={{ left: `${(color.c / 0.3) * 100}%`, top: `${(1 - color.l) * 100}%` }}
-        />
+    <div className="space-y-[8px] pt-[8px] px-[8px]">
+      {/* Hue Slider */}
+      <div>
+        <label className="text-[11px] font-semibold text-foreground-400">Hue</label>
+        <div className="relative h-[10px] w-full rounded-[4px] ring-1 ring-white/5 overflow-hidden mt-[4px]">
+          <input
+            type="range"
+            min={hueRange?.min ?? "0"}
+            max={hueRange?.max ?? "360"}
+            value={constrainHue(color.h)}
+            onChange={(e) => onChange({ ...color, h: constrainHue(parseFloat(e.target.value)) })}
+            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background: hueRange
+                ? `linear-gradient(to right, ${Array.from({ length: 11 }, (_, i) => {
+                  const hue = hueRange.min + ((hueRange.max - hueRange.min) * i / 10);
+                  return `oklch(60% 0.2 ${hue})`;
+                }).join(', ')})`
+                : `linear-gradient(to right, oklch(60% 0.2 0), oklch(60% 0.2 60), oklch(60% 0.2 120), oklch(60% 0.2 180), oklch(60% 0.2 240), oklch(60% 0.2 300), oklch(60% 0.2 360))`
+            }}
+          />
+          <div
+            className="absolute top-0 bottom-0 w-1 bg-background-600 transform -translate-x-1/2 pointer-events-none"
+            style={{ left: `${hueRange ? ((constrainHue(color.h) - hueRange.min) / (hueRange.max - hueRange.min)) * 100 : (color.h / 360) * 100}%` }}
+          />
+        </div>
       </div>
-      <div className="px-2">
-        <div className="relative h-[10px] w-full rounded-[4px] ring-1 ring-white/5 overflow-hidden">
-          <input type="range" min="0" max="360" value={color.h} onChange={(e) => onChange({ ...color, h: parseFloat(e.target.value) })} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
-          <div className="absolute inset-0" style={{ background: `linear-gradient(to right, oklch(60% 0.2 0), oklch(60% 0.2 60), oklch(60% 0.2 120), oklch(60% 0.2 180), oklch(60% 0.2 240), oklch(60% 0.2 300), oklch(60% 0.2 360))` }} />
-          <div className="absolute top-0 bottom-0 w-1 bg-background-600 transform -translate-x-1/2 pointer-events-none" style={{ left: `${(color.h / 360) * 100}%` }} />
+
+      {/* Chroma Slider */}
+      <div>
+        <label className="text-[11px] font-semibold text-foreground-400">Saturation</label>
+        <div className="relative h-[10px] w-full rounded-[4px] ring-1 ring-white/5 overflow-hidden mt-[4px]">
+          <input
+            type="range"
+            min="0"
+            max="0.3"
+            step="0.01"
+            value={color.c}
+            onChange={(e) => onChange({ ...color, c: parseFloat(e.target.value) })}
+            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `linear-gradient(to right, oklch(${color.l * 100}% 0 ${color.h}), oklch(${color.l * 100}% 0.3 ${color.h}))`
+            }}
+          />
+          <div
+            className="absolute top-0 bottom-0 w-1 bg-background-600 transform -translate-x-1/2 pointer-events-none"
+            style={{ left: `${(color.c / 0.3) * 100}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Lightness Slider */}
+      <div>
+        <label className="text-[11px] font-semibold text-foreground-400">Lightness</label>
+        <div className="relative h-[10px] w-full rounded-[4px] ring-1 ring-white/5 overflow-hidden mt-[4px]">
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value={color.l}
+            onChange={(e) => onChange({ ...color, l: parseFloat(e.target.value) })}
+            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `linear-gradient(to right, oklch(0% ${color.c} ${color.h}), oklch(100% ${color.c} ${color.h}))`
+            }}
+          />
+          <div
+            className="absolute top-0 bottom-0 w-1 bg-background-600 transform -translate-x-1/2 pointer-events-none"
+            style={{ left: `${color.l * 100}%` }}
+          />
         </div>
       </div>
     </div>
   );
-}
+});

@@ -220,7 +220,7 @@ export default function Header() {
         )}
       >
         <div className="flex items-center space-x-4 md:space-x-6">
-          <Link href="/" className="mr-6 flex-shrink-0 transition-opacity hover:opacity-80">
+          <Link href="/" className="mr-6 mb-1 flex-shrink-0 transition-opacity hover:opacity-80">
             <Logo />
           </Link>
 
@@ -268,7 +268,7 @@ export default function Header() {
           </nav>
         </div>
 
-        <div className="flex items-center space-x-2 md:space-x-4">
+        <div className="flex items-center space-x-2">
           <button
             onClick={() => setIsSettingsPanelOpen(!isSettingsPanelOpen)}
             className="z-[250] cursor-pointer bg rounded-xl hover:bg-theme-border/30 p-2"

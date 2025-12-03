@@ -67,6 +67,13 @@ export interface ControlDef {
   defaultValue?: string | number | boolean;
 }
 
+export interface RenderContext {
+  showCode: boolean;
+  activeTab: number;
+  controlValues: Record<string, any>;
+  handleControlChange: (name: string, value: any) => void;
+}
+
 export interface ComponentConfiguratorProps {
   title: string;
   description?: string;
@@ -79,6 +86,9 @@ export interface ComponentConfiguratorProps {
   }>;
   controls?: ControlDef[];
   renderPreview?: (props: Record<string, any>) => React.ReactNode;
+  customRenderer?: (context: RenderContext) => React.ReactNode;
+  hidePreviewToggle?: boolean;
+  fullWidth?: boolean;
 }
 
 export function ComponentConfigurator({
@@ -90,6 +100,9 @@ export function ComponentConfigurator({
   tabs = [],
   controls = [],
   renderPreview,
+  customRenderer,
+  hidePreviewToggle = false,
+  fullWidth = false,
 }: ComponentConfiguratorProps) {
   const { themeMode } = useThemeMode();
   const { currentThemeMode, currentThemeColors } = useHeader();
@@ -122,7 +135,9 @@ export function ComponentConfigurator({
         currentThemeColors.background,
         currentThemeColors.foreground,
         currentThemeColors.accent,
-        currentThemeMode
+        currentThemeMode,
+        0,
+        currentThemeColors.semantic
       );
       const customTheme = generateShikiTheme(palettes, currentThemeMode, `custom-${currentThemeMode}`);
       setShikiTheme(customTheme);
@@ -170,6 +185,17 @@ export function ComponentConfigurator({
     }));
   };
 
+  // If custom renderer is provided, use it instead of default layout
+  if (customRenderer) {
+    const renderContext: RenderContext = {
+      showCode,
+      activeTab,
+      controlValues,
+      handleControlChange,
+    };
+    return customRenderer(renderContext);
+  }
+
   return (
     <div className="space-y-4">
       <div className="space-y-4">
@@ -181,69 +207,71 @@ export function ComponentConfigurator({
           )}
         </div>
 
-        <div className="bg-background-700/40 border border-background-700 rounded-xl overflow-hidden">
+        <div className={cn("bg-background-700/40 border border-background-700 rounded-md overflow-hidden", fullWidth && "w-full")}>
           {/* Toggle Header */}
-          <div className="flex p-1 items-center justify-between ">
-            <div className="flex gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowCode(false)}
-                className={!showCode ? "text-accent-600" : "text-foreground-400"}
-              >
-                Preview
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowCode(true)}
-                className={showCode ? "text-accent-600" : "text-foreground-400"}
-              >
-                Code
-              </Button>
-            </div>
-
-            {showCode && (
-              <div className="flex items-center gap-3">
-                {allTabs.length > 1 && (
-                  <div className="flex border-l border-background-700 pl-3">
-                    {allTabs.map((tab, index) => (
-                      <Button
-                        key={index}
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setActiveTab(index);
-                          setCopied(false);
-                        }}
-                        className={activeTab === index ? "text-accent-600" : "text-foreground-400"}
-                      >
-                        {tab.label}
-                      </Button>
-                    ))}
-                  </div>
-                )}
-                <button
-                  onClick={handleCopy}
-                  className={cn(
-                    "p-1.5 rounded transition-all",
-                    "text-foreground-400 hover:text-foreground-50",
-                    copied && "text-accent-600"
-                  )}
-                  title="Copy code"
+          {!hidePreviewToggle && (
+            <div className="flex p-1 items-center justify-between ">
+              <div className="flex gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowCode(false)}
+                  className={!showCode ? "text-accent-600" : "text-foreground-400"}
                 >
-                  {copied ? (
-                    <FaCheck size={16} />
-                  ) : (
-                    <FaCopy size={16} />
-                  )}
-                </button>
+                  Preview
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowCode(true)}
+                  className={showCode ? "text-accent-600" : "text-foreground-400"}
+                >
+                  Code
+                </Button>
               </div>
-            )}
-          </div>
+
+              {showCode && (
+                <div className="flex items-center gap-3">
+                  {allTabs.length > 1 && (
+                    <div className="flex border-l border-background-700 pl-3">
+                      {allTabs.map((tab, index) => (
+                        <Button
+                          key={index}
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setActiveTab(index);
+                            setCopied(false);
+                          }}
+                          className={activeTab === index ? "text-accent-600" : "text-foreground-400"}
+                        >
+                          {tab.label}
+                        </Button>
+                      ))}
+                    </div>
+                  )}
+                  <button
+                    onClick={handleCopy}
+                    className={cn(
+                      "p-1.5 rounded",
+                      "text-foreground-400 hover:text-foreground-50",
+                      copied && "text-accent-600"
+                    )}
+                    title="Copy code"
+                  >
+                    {copied ? (
+                      <FaCheck size={16} />
+                    ) : (
+                      <FaCopy size={16} />
+                    )}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Preview/Code Toggle + Content */}
-          <div className="border-t border-background-700 bg-background-950/50 overflow-hidden">
+          <div className={cn("overflow-hidden", !hidePreviewToggle && "border-t border-background-700 bg-background-950/50")}>
             {/* Content */}
             <div>
               {showCode ? (
@@ -299,7 +327,7 @@ export function ComponentConfigurator({
                         )
                       }
                       className={cn(
-                        "w-full px-3 py-2 text-sm font-medium rounded-lg",
+                        "w-full px-3 py-2 text-sm font-medium rounded-md",
                         controlValues[control.name]
                           ? "bg-accent-600 text-background-950 hover:bg-accent-700"
                           : "bg-background-800/50 text-foreground-300 hover:bg-background-800 border border-background-700"
@@ -317,7 +345,7 @@ export function ComponentConfigurator({
                       onChange={(e) =>
                         handleControlChange(control.name, e.target.value)
                       }
-                      className="w-full px-3 py-2 text-sm bg-background-800/50 border border-background-700 rounded-lg text-foreground-50 placeholder-foreground-600 hover:border-background-600 focus:outline-none focus:ring-2 focus:ring-accent-600 transition-all"
+                      className="w-full px-3 py-2 text-sm bg-background-800/50 border border-background-700 rounded-md text-foreground-50 placeholder-foreground-600 hover:border-background-600 focus:outline-none focus:ring-2 focus:ring-accent-600"
                     />
                   )}
                 </div>

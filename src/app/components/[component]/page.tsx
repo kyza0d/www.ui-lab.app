@@ -14,7 +14,7 @@ export default function ComponentDetailPage() {
 
   if (!component) {
     return (
-      <div className="grid grid-cols-[14%_1fr]">
+      <div className="grid grid-cols-[auto_1fr]">
         <Sidebar />
         <div>
           {/* Breadcrumbs */}
@@ -49,7 +49,7 @@ export default function ComponentDetailPage() {
   }));
 
   return (
-    <div className="grid grid-cols-[14%_1fr_16%]">
+    <div className="grid grid-cols-[auto_1fr_16%]">
       <Sidebar />
       <div>
         {/* Breadcrumbs */}

@@ -4,7 +4,7 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import { type SimpleThemeColors } from "@/constants/themes";
 import { getCachedPalette } from "./palette-cache";
 import { themes } from "@/constants/themes";
-import { loadThemePreferences, saveThemePreferences } from "./theme-persistence";
+import { loadThemePreferences } from "./theme-persistence";
 
 interface HeaderContextType {
   isSettingsPanelOpen: boolean;
@@ -34,31 +34,46 @@ interface HeaderContextType {
 
 const HeaderContext = createContext<HeaderContextType | undefined>(undefined);
 
-// Helper function to initialize preferences synchronously from localStorage
-function initializePreferencesSync() {
-  // Only run on client-side
+// Default preferences for SSR - matches default client values
+const defaultPreferences = {
+  colors: themes["Vitesse"]["dark"],
+  mode: "dark" as const,
+  fontSizeScale: 1,
+  fontWeightScale: 1,
+  typeSizeRatio: 1.2,
+  radius: 0.2,
+  borderWidth: 1,
+  spacingScale: 1,
+};
+
+console.debug('[HeaderContext] Default preferences initialized with semantic colors:', {
+  semantic: defaultPreferences.colors.semantic ? Object.keys(defaultPreferences.colors.semantic) : undefined,
+});
+
+// Load preferences from localStorage (client-side only)
+function loadPreferencesFromStorage() {
   if (typeof window === 'undefined') {
-    return {
-      colors: themes["Vitesse"]["dark"],
-      mode: "dark" as const,
-      fontSizeScale: 1,
-      fontWeightScale: 1,
-      typeSizeRatio: 1.125,
-      radius: 0.5,
-      borderWidth: 1,
-      spacingScale: 1,
-    };
+    return null;
   }
 
   const savedPrefs = loadThemePreferences();
 
   if (savedPrefs) {
+    console.debug('[HeaderContext] Loaded preferences from theme-preferences:', {
+      colors: {
+        background: savedPrefs.colors.background,
+        foreground: savedPrefs.colors.foreground,
+        accent: savedPrefs.colors.accent,
+        semantic: savedPrefs.colors.semantic ? Object.keys(savedPrefs.colors.semantic) : undefined,
+      },
+      mode: savedPrefs.mode,
+    });
     return {
       colors: savedPrefs.colors,
       mode: savedPrefs.mode as "light" | "dark",
       fontSizeScale: savedPrefs.typography.fontSizeScale ?? 1,
       fontWeightScale: savedPrefs.typography.fontWeightScale ?? 1,
-      typeSizeRatio: savedPrefs.typography.typeSizeRatio ?? 1.125,
+      typeSizeRatio: savedPrefs.typography.typeSizeRatio ?? 1.2,
       radius: savedPrefs.layout.radius,
       borderWidth: savedPrefs.layout.borderWidth,
       spacingScale: savedPrefs.layout.spacingScale,
@@ -68,54 +83,81 @@ function initializePreferencesSync() {
   // Try legacy cache
   const cachedPalette = getCachedPalette();
   if (cachedPalette) {
+    console.debug('[HeaderContext] Loaded preferences from palette cache (legacy):', {
+      colors: {
+        background: cachedPalette.colors.background,
+        foreground: cachedPalette.colors.foreground,
+        accent: cachedPalette.colors.accent,
+      },
+      mode: cachedPalette.themeMode,
+    });
     return {
       colors: cachedPalette.colors,
       mode: cachedPalette.themeMode as "light" | "dark",
       fontSizeScale: 1,
       fontWeightScale: 1,
-      typeSizeRatio: 1.125,
-      radius: 0.5,
+      typeSizeRatio: 1.2,
+      radius: 0.2,
       borderWidth: 1,
       spacingScale: 1,
     };
   }
 
-  // Defaults
-  return {
-    colors: themes["Vitesse"]["dark"],
-    mode: "dark" as const,
-    fontSizeScale: 1,
-    fontWeightScale: 1,
-    typeSizeRatio: 1.125,
-    radius: 0.5,
-    borderWidth: 1,
-    spacingScale: 1,
-  };
+  console.debug('[HeaderContext] No preferences found, using defaults');
+  return null;
 }
 
 export function HeaderProvider({ children }: { children: React.ReactNode }) {
-  const initialPrefs = initializePreferencesSync();
-
   const [isSettingsPanelOpen, setIsSettingsPanelOpen] = useState(false);
-  const [currentThemeColors, setCurrentThemeColors] = useState<SimpleThemeColors | null>(initialPrefs.colors);
-  const [currentThemeMode, setCurrentThemeMode] = useState<"light" | "dark">(initialPrefs.mode);
+  const [currentThemeColors, setCurrentThemeColors] = useState<SimpleThemeColors | null>(defaultPreferences.colors);
+  const [currentThemeMode, setCurrentThemeMode] = useState<"light" | "dark">(defaultPreferences.mode);
   const [panelPosition, setPanelPosition] = useState({ x: 20, y: 80 });
   const [isThemeInitialized, setIsThemeInitialized] = useState(false);
 
   // Typography
-  const [fontSizeScale, setFontSizeScale] = useState(initialPrefs.fontSizeScale);
-  const [fontWeightScale, setFontWeightScale] = useState(initialPrefs.fontWeightScale);
-  const [typeSizeRatio, setTypeSizeRatio] = useState(initialPrefs.typeSizeRatio);
+  const [fontSizeScale, setFontSizeScale] = useState(defaultPreferences.fontSizeScale);
+  const [fontWeightScale, setFontWeightScale] = useState(defaultPreferences.fontWeightScale);
+  const [typeSizeRatio, setTypeSizeRatio] = useState(defaultPreferences.typeSizeRatio);
 
   // Layout
-  const [radius, setRadius] = useState(initialPrefs.radius);
-  const [borderWidth, setBorderWidth] = useState(initialPrefs.borderWidth);
-  const [spacingScale, setSpacingScale] = useState(initialPrefs.spacingScale);
+  const [radius, setRadius] = useState(defaultPreferences.radius);
+  const [borderWidth, setBorderWidth] = useState(defaultPreferences.borderWidth);
+  const [spacingScale, setSpacingScale] = useState(defaultPreferences.spacingScale);
 
-  // Initialize theme from cache/storage on mount
+  // Load saved preferences from storage on mount (after hydration)
+  // This ONLY loads data into React state for the UI to use.
+  // DOM updates are handled by: (1) inline script in layout.tsx on page load, and
+  // (2) useThemeStorage hook callbacks when settings change
   useEffect(() => {
+    console.debug('[HeaderContext] Loading preferences from storage...');
+    const savedPrefs = loadPreferencesFromStorage();
+    if (savedPrefs) {
+      console.debug('[HeaderContext] Setting loaded preferences to state:', {
+        colors: {
+          background: savedPrefs.colors.background,
+          foreground: savedPrefs.colors.foreground,
+          accent: savedPrefs.colors.accent,
+          semantic: savedPrefs.colors.semantic ? Object.keys(savedPrefs.colors.semantic) : undefined,
+        },
+        mode: savedPrefs.mode,
+        fontSizeScale: savedPrefs.fontSizeScale,
+        radius: savedPrefs.radius,
+        borderWidth: savedPrefs.borderWidth,
+      });
+      setCurrentThemeColors(savedPrefs.colors);
+      setCurrentThemeMode(savedPrefs.mode);
+      setFontSizeScale(savedPrefs.fontSizeScale);
+      setFontWeightScale(savedPrefs.fontWeightScale);
+      setTypeSizeRatio(savedPrefs.typeSizeRatio);
+      setRadius(savedPrefs.radius);
+      setBorderWidth(savedPrefs.borderWidth);
+      setSpacingScale(savedPrefs.spacingScale);
+    } else {
+      console.debug('[HeaderContext] No saved preferences found, using defaults');
+    }
     setIsThemeInitialized(true);
   }, []);
+
 
   const value: HeaderContextType = {
     isSettingsPanelOpen,

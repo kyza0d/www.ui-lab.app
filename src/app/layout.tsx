@@ -5,6 +5,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { HeaderProvider } from "@/lib/header-context";
+import { Toaster } from "@/components/ui/toast/toaster";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -19,238 +20,112 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script src="https://code.iconify.design/iconify-icon/2.0.0/iconify-icon.min.js"></script>
         <script
           dangerouslySetInnerHTML={{
             __html: `
               (function() {
-                const applyThemeScales = (radius, borderWidth) => {
-                  const root = document.documentElement;
-
-                  // Base Tailwind radius scale (in rem)
-                  const baseRadiusScale = [
-                    { name: 'xs', value: 0.125 },
-                    { name: 'sm', value: 0.25 },
-                    { name: 'base', value: 0.5 },
-                    { name: 'md', value: 0.75 },
-                    { name: 'lg', value: 1 },
-                    { name: 'xl', value: 1.5 },
-                    { name: '2xl', value: 2 },
-                  ];
-
-                  // Base Tailwind border-width scale (in px)
-                  const baseBorderScale = [
-                    { name: 'none', value: 0 },
-                    { name: 'thin', value: 1 },
-                    { name: 'base', value: 1 },
-                    { name: '2', value: 2 },
-                    { name: '4', value: 4 },
-                    { name: '8', value: 8 },
-                  ];
-
-                  // Calculate scale factors
-                  const baseRadiusRef = 0.5;
-                  const radiusScaleFactor = radius / baseRadiusRef;
-
-                  const baseBorderRef = 1;
-                  const borderScaleFactor = borderWidth / baseBorderRef;
-
-                  // Apply scaled radius values
-                  baseRadiusScale.forEach(({ name, value }) => {
-                    const scaledValue = value * radiusScaleFactor;
-                    const remValue = scaledValue > 100 ? '9999px' : (scaledValue.toFixed(3) + 'rem');
-                    root.style.setProperty('--radius-' + name, remValue);
-                  });
-                  root.style.setProperty('--radius-full', '9999px');
-
-                  // Apply scaled border-width values
-                  baseBorderScale.forEach(({ name, value }) => {
-                    const scaledValue = value * borderScaleFactor;
-                    const pxValue = scaledValue.toFixed(1) + 'px';
-                    root.style.setProperty('--border-width-' + name, pxValue);
-                  });
-                };
-
-                const generateTypeScaleFromRatio = (ratio, baseSize) => {
-                  baseSize = baseSize || 1;
-                  const scale = [];
-                  const names = ['xs', 'sm', 'md', 'base', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl'];
-                  const baseIndex = 3;
-                  const sizes = [];
-
-                  for (let i = 0; i < names.length; i++) {
-                    const stepsFromBase = i - baseIndex;
-                    if (stepsFromBase === 0) {
-                      sizes[i] = baseSize;
-                    } else if (stepsFromBase > 0) {
-                      sizes[i] = baseSize * Math.pow(ratio, stepsFromBase);
-                    } else {
-                      sizes[i] = baseSize / Math.pow(ratio, -stepsFromBase);
+                const root = document.documentElement;
+                try {
+                  // Apply color palette from cache
+                  const cached = localStorage.getItem('uilab_palette_cache');
+                  if (cached) {
+                    const parsed = JSON.parse(cached);
+                    console.debug('[Theme] Loaded palette cache:', { themeMode: parsed.themeMode, varCount: Object.keys(parsed.cssVariables || {}).length });
+                    if (parsed.themeMode) {
+                      root.setAttribute('data-theme', parsed.themeMode);
                     }
+                    if (parsed.cssVariables && typeof parsed.cssVariables === 'object') {
+                      Object.entries(parsed.cssVariables).forEach(([varName, value]) => {
+                        root.style.setProperty(varName, value);
+                      });
+                    }
+                  } else {
+                    console.debug('[Theme] No palette cache found');
                   }
 
-                  sizes.forEach((size, index) => {
-                    const minSize = size * 0.8;
-                    const maxSize = size * 1.25;
-                    const fluidVw = size * 2.2;
-                    scale.push({ name: names[index], minSize, fluidVw, maxSize });
-                  });
+                  // Apply all typography and layout scales from theme-preferences
+                  const prefs = localStorage.getItem('theme-preferences');
+                  if (prefs) {
+                    const p = JSON.parse(prefs);
+                    const t = p.typography || {};
+                    const l = p.layout || {};
+                    console.debug('[Theme] Loaded preferences:', { mode: p.mode, typographyScale: t.fontSizeScale, layoutRadius: l.radius });
 
-                  return scale;
-                };
+                    // Apply typography styles using shared calculation logic
+                    // Use defaults if values are not defined
+                    const typeSizeRatio = t.typeSizeRatio !== undefined ? t.typeSizeRatio : 1.2;
+                    const fontSizeScale = t.fontSizeScale !== undefined ? t.fontSizeScale : 1;
+                    const fontWeightScale = t.fontWeightScale !== undefined ? t.fontWeightScale : 1;
 
-                const applyFontSizeScalesWithRatio = (typeSizeRatio, fontSizeScale) => {
-                  const root = document.documentElement;
-                  const typeScale = generateTypeScaleFromRatio(typeSizeRatio);
+                    // Inline implementation of applyTypographyStyles from typography-utils.ts
+                    root.style.setProperty('--font-size-scale', String(fontSizeScale));
+                    root.style.setProperty('--font-weight-scale', String(fontWeightScale));
 
-                  typeScale.forEach(({ name, minSize, fluidVw, maxSize }) => {
-                    const scaledMin = (minSize * fontSizeScale).toFixed(3);
-                    const scaledMax = (maxSize * fontSizeScale).toFixed(3);
-                    const scaledFluid = (fluidVw * fontSizeScale).toFixed(2);
-                    const clampValue = 'clamp(' + scaledMin + 'rem, ' + scaledFluid + 'vw, ' + scaledMax + 'rem)';
-                    root.style.setProperty('--text-' + name, clampValue);
-                  });
-                };
+                    // Calculate and apply font sizes
+                    const minConstraints = {xs: 0.625, sm: 0.75, md: 0.875, base: 1.0, lg: 1.125, xl: 1.25, '2xl': 1.5, '3xl': 1.75, '4xl': 2.0, '5xl': 2.5};
+                    const names = ['xs', 'sm', 'md', 'base', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl'];
+                    const baseIndex = 3;
 
-                const applyFontSizeScales = (fontSizeScale) => {
-                  const root = document.documentElement;
-                  const minFontSizeConstraints = {
-                    xs: 0.625,
-                    sm: 0.75,
-                    md: 0.875,
-                    base: 1.0,
-                    lg: 1.125,
-                    xl: 1.25,
-                    '2xl': 1.5,
-                    '3xl': 1.75,
-                    '4xl': 2.0,
-                    '5xl': 2.5,
-                  };
-                  const baseTextScale = [
-                    { name: 'xs', min: 0.750, fluid: 1.5, max: 0.805 },
-                    { name: 'sm', min: 0.780, fluid: 2, max: 0.790 },
-                    { name: 'md', min: 0.850, fluid: 2, max: 0.900 },
-                    { name: 'base', min: 1.000, fluid: 2.2, max: 1.125 },
-                    { name: 'lg', min: 1.125, fluid: 2.5, max: 1.25 },
-                    { name: 'xl', min: 1.25, fluid: 3, max: 1.5 },
-                    { name: '2xl', min: 1.5, fluid: 3.5, max: 2.125 },
-                    { name: '3xl', min: 1.75, fluid: 4.5, max: 2.5 },
-                    { name: '4xl', min: 2, fluid: 5.5, max: 3 },
-                    { name: '5xl', min: 2.5, fluid: 6.5, max: 3.5 },
-                  ];
-
-                  baseTextScale.forEach(({ name, min, fluid, max }) => {
-                    const minConstraint = minFontSizeConstraints[name];
-                    const scaledMin = Math.max(min * fontSizeScale, minConstraint);
-                    const scaledMax = max * fontSizeScale;
-                    const scaledMinRem = scaledMin.toFixed(3);
-                    const scaledMaxRem = scaledMax.toFixed(3);
-                    const clampValue = 'clamp(' + scaledMinRem + 'rem, ' + fluid + 'vw, ' + scaledMaxRem + 'rem)';
-                    root.style.setProperty('--text-' + name, clampValue);
-                  });
-                };
-
-                const applyFontWeightScales = (fontWeightScale) => {
-                  const root = document.documentElement;
-                  const baseFontWeightScale = [
-                    { name: 'thin', value: 100 },
-                    { name: 'extralight', value: 200 },
-                    { name: 'light', value: 300 },
-                    { name: 'normal', value: 400 },
-                    { name: 'medium', value: 500 },
-                    { name: 'semibold', value: 600 },
-                    { name: 'bold', value: 700 },
-                    { name: 'extrabold', value: 800 },
-                    { name: 'black', value: 900 },
-                  ];
-
-                  const baseWeightRef = 400;
-                  baseFontWeightScale.forEach(({ name, value }) => {
-                    const offset = value - baseWeightRef;
-                    const scaledValue = baseWeightRef + offset * fontWeightScale;
-                    const clampedValue = Math.max(100, Math.min(900, Math.round(scaledValue)));
-                    root.style.setProperty('--font-weight-' + name, clampedValue.toString());
-                  });
-                };
-
-                const applyThemeFromStorage = () => {
-                  try {
-                    // Read theme preferences early to apply correct scales before paint
-                    let fontSizeScale = 1;
-                    let fontWeightScale = 1;
-                    let typeSizeRatio = undefined;
-
-                    const prefs = localStorage.getItem('theme-preferences');
-                    if (prefs) {
-                      const parsed = JSON.parse(prefs);
-                      if (parsed.typography) {
-                        fontSizeScale = parsed.typography.fontSizeScale !== undefined ? parsed.typography.fontSizeScale : 1;
-                        fontWeightScale = parsed.typography.fontWeightScale !== undefined ? parsed.typography.fontWeightScale : 1;
-                        typeSizeRatio = parsed.typography.typeSizeRatio;
+                    names.forEach((name, i) => {
+                      let size = 1;
+                      if (i > baseIndex) {
+                        size = Math.pow(typeSizeRatio, i - baseIndex);
+                      } else if (i < baseIndex) {
+                        size = 1 / Math.pow(typeSizeRatio, baseIndex - i);
                       }
+                      const minConstraint = minConstraints[name] || 1;
+                      const scaledSize = size * fontSizeScale;
+                      const minSize = Math.max(scaledSize * 0.8, minConstraint);
+                      const maxSize = scaledSize * 1.25;
+                      const fluidVw = scaledSize * 2.2;
+                      const clamp = 'clamp(' + minSize.toFixed(3) + 'rem, ' + fluidVw.toFixed(2) + 'vw, ' + maxSize.toFixed(3) + 'rem)';
+                      root.style.setProperty('--text-' + name, clamp);
+                    });
+
+                    // Calculate and apply font weights
+                    const baseWeights = [[100, 'thin'], [200, 'extralight'], [300, 'light'], [400, 'normal'], [500, 'medium'], [600, 'semibold'], [700, 'bold'], [800, 'extrabold'], [900, 'black']];
+                    const baseWeightRef = 400;
+                    baseWeights.forEach(([v, n]) => {
+                      const offset = v - baseWeightRef;
+                      const scaled = baseWeightRef + offset * fontWeightScale;
+                      const clamped = Math.max(100, Math.min(900, Math.round(scaled)));
+                      root.style.setProperty('--font-weight-' + n, clamped.toString());
+                    });
+
+                    // Apply spacing scale
+                    if (l.spacingScale !== undefined) root.style.setProperty('--spacing-scale', l.spacingScale);
+
+                    // Apply radius scales from layout.radius
+                    if (l.radius !== undefined) {
+                      const radiusScale = l.radius / 0.2;
+                      const radii = [[0.05, 'xs'], [0.1, 'sm'], [0.2, 'base'], [0.3, 'md'], [0.5, 'lg'], [0.75, 'xl'], [1, '2xl']];
+                      radii.forEach(([v, n]) => {
+                        const scaled = v * radiusScale;
+                        root.style.setProperty('--radius-' + n, (scaled > 100 ? '9999px' : (scaled.toFixed(3) + 'rem')));
+                      });
+                      root.style.setProperty('--radius-full', '9999px');
                     }
 
-                    // Apply typography scales with correct values before DOM paint
-                    if (typeSizeRatio !== undefined) {
-                      applyFontSizeScalesWithRatio(typeSizeRatio, fontSizeScale);
-                    } else {
-                      applyFontSizeScales(fontSizeScale);
+                    // Apply border scales from layout.borderWidth
+                    if (l.borderWidth !== undefined) {
+                      const borderScale = l.borderWidth / 1;
+                      const borders = [[0, 'none'], [1, 'thin'], [1, 'base'], [2, '2'], [4, '4'], [8, '8']];
+                      borders.forEach(([v, n]) => {
+                        const scaled = v * borderScale;
+                        root.style.setProperty('--border-width-' + n, (scaled.toFixed(1) + 'px'));
+                      });
                     }
-                    applyFontWeightScales(fontWeightScale);
-
-                    // Apply legacy palette cache
-                    const cached = localStorage.getItem('uilab_palette_cache');
-                    if (cached) {
-                      const parsed = JSON.parse(cached);
-                      if (parsed.cssVariables && typeof parsed.cssVariables === 'object') {
-                        Object.entries(parsed.cssVariables).forEach(([varName, value]) => {
-                          document.documentElement.style.setProperty(varName, value);
-                        });
-                      }
-                      if (parsed.themeMode) {
-                        document.documentElement.setAttribute('data-theme', parsed.themeMode);
-                      }
-                    }
-
-                    // Apply remaining theme preferences
-                    if (prefs) {
-                      const parsed = JSON.parse(prefs);
-                      if (parsed.typography) {
-                        if (parsed.typography.fontSizeScale !== undefined) {
-                          document.documentElement.style.setProperty('--font-size-scale', parsed.typography.fontSizeScale);
-                        }
-                        if (parsed.typography.fontWeightScale !== undefined) {
-                          document.documentElement.style.setProperty('--font-weight-scale', parsed.typography.fontWeightScale);
-                        }
-                      }
-                      if (parsed.layout) {
-                        if (parsed.layout.radius !== undefined) {
-                          document.documentElement.style.setProperty('--radius', parsed.layout.radius + 'rem');
-                        }
-                        if (parsed.layout.borderWidth !== undefined) {
-                          document.documentElement.style.setProperty('--border-width', parsed.layout.borderWidth + 'px');
-                        }
-                        if (parsed.layout.spacingScale !== undefined) {
-                          document.documentElement.style.setProperty('--spacing-scale', parsed.layout.spacingScale);
-                        }
-                        // Apply dynamic theme scales from storage
-                        if (parsed.layout.radius !== undefined && parsed.layout.borderWidth !== undefined) {
-                          applyThemeScales(parsed.layout.radius, parsed.layout.borderWidth);
-                        }
-                      }
-                    }
-                  } catch (e) {}
-                };
-
-                if (document.readyState === 'loading') {
-                  document.addEventListener('DOMContentLoaded', applyThemeFromStorage);
-                } else {
-                  applyThemeFromStorage();
+                  } else {
+                    console.debug('[Theme] No preferences found');
+                  }
+                } catch (e) {
+                  console.warn('[Theme] Error applying theme:', e);
                 }
               })();
             `,
           }}
         />
+        <script src="https://code.iconify.design/iconify-icon/2.0.0/iconify-icon.min.js"></script>
       </head>
       <body className="antialiased">
         <HeaderProvider>
@@ -260,6 +135,7 @@ export default function RootLayout({
           </main>
         </HeaderProvider>
         <Footer />
+        <Toaster />
       </body>
     </html>
   );
