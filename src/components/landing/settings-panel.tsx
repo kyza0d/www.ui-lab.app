@@ -7,7 +7,7 @@ import { themes } from "@/constants/themes";
 import { generateThemePalettes, paletteToCssVars, type OklchColor } from "@/lib/color-utils";
 import { cachePalette } from "@/lib/palette-cache";
 import { saveThemePreferences, type ThemePreferences } from "@/lib/theme-persistence";
-import { generateThemeConfig, copyToClipboard, applyDynamicThemeScales } from "@/lib/config-generator";
+import { generateThemeConfig, copyToClipboard, applyDynamicThemeScales, applyDynamicFontSizeScales, applyDynamicFontWeightScales, applyDynamicFontSizeScalesWithRatio, getScaleName } from "@/lib/config-generator";
 import { FaXmark } from "react-icons/fa6";
 
 // Types for our new configuration options
@@ -21,8 +21,12 @@ export const SettingsPanel = () => {
     setPanelPosition,
     currentThemeColors,
     setCurrentThemeColors,
-    baseFontSize,
-    setBaseFontSize,
+    fontSizeScale,
+    setFontSizeScale,
+    fontWeightScale,
+    setFontWeightScale,
+    typeSizeRatio,
+    setTypeSizeRatio,
     radius,
     setRadius,
     borderWidth,
@@ -53,9 +57,7 @@ export const SettingsPanel = () => {
   }, [currentThemeColors, setCurrentThemeColors]);
 
   const applyTheme = (colors: typeof localColors) => {
-    // Determine mode based on background lightness (simple heuristic)
-    const mode = colors.background.l > 0.5 ? "light" : "dark";
-    const palettes = generateThemePalettes(colors.background, colors.foreground, colors.accent, mode);
+    const palettes = generateThemePalettes(colors.background, colors.foreground, colors.accent, currentThemeMode);
 
     const bgVars = paletteToCssVars("background", palettes.background);
     const fgVars = paletteToCssVars("foreground", palettes.foreground);
@@ -79,23 +81,24 @@ export const SettingsPanel = () => {
   // --- Real-time CSS Variable updates for Layout/Typo ---
   // Apply dynamic theme scales globally to the entire site
   useEffect(() => {
-    applyDynamicThemeScales(radius, borderWidth);
-    document.documentElement.style.setProperty("--font-size-base", `${baseFontSize}px`);
+    applyDynamicThemeScales(radius, borderWidth, fontSizeScale, fontWeightScale);
+    applyDynamicFontSizeScalesWithRatio(typeSizeRatio, fontSizeScale);
+    document.documentElement.style.setProperty("--font-size-scale", `${fontSizeScale}`);
     document.documentElement.style.setProperty("--spacing-scale", `${spacingScale}`);
-  }, [radius, baseFontSize, spacingScale, borderWidth]);
+  }, [radius, fontSizeScale, typeSizeRatio, spacingScale, borderWidth, fontWeightScale]);
 
   // --- Persist theme preferences when any value changes ---
   useEffect(() => {
     if (localColors) {
       const prefs: ThemePreferences = {
         colors: localColors,
-        typography: { baseFontSize },
+        typography: { fontSizeScale, fontWeightScale, typeSizeRatio },
         layout: { radius, borderWidth, spacingScale },
         mode: currentThemeMode,
       };
       saveThemePreferences(prefs);
     }
-  }, [localColors, baseFontSize, radius, borderWidth, spacingScale, currentThemeMode]);
+  }, [localColors, fontSizeScale, fontWeightScale, typeSizeRatio, radius, borderWidth, spacingScale, currentThemeMode]);
 
 
   // --- Drag Logic ---
@@ -164,7 +167,7 @@ export const SettingsPanel = () => {
         </div>
 
         {/* Segmented Control */}
-        <div className="relative py-[10px] bg-background-800 rounded-[14px] border-[2px] border-background-700 grid grid-cols-3 gap-[10px]">
+        <div className="relative py-[5px] bg-background-800 rounded-[14px] border-[2px] border-background-700 grid grid-cols-3 gap-[10px]">
           {/* Animated Background Pill */}
           <div
             className="absolute top-[2px] bottom-[2px] bg-background-700/80 rounded-[11px] border-[2px] border-background-600 transition-all duration-300 ease-[cubic-bezier(0.25,0.8,0.25,1)]"
@@ -212,12 +215,17 @@ export const SettingsPanel = () => {
 
         {activeTab === "typography" && (
           <div className="space-y-[18px] py-[8px] animate-in fade-in slide-in-from-right-2 duration-300">
+            <TypeScaleSlider
+              value={typeSizeRatio}
+              onChange={setTypeSizeRatio}
+              fontSizeScale={fontSizeScale}
+            />
             <SliderControl
-              label="Font Size"
-              value={baseFontSize}
-              min={12} max={18} step={1}
-              unit="px"
-              onChange={setBaseFontSize}
+              label="Font Size Scale"
+              value={fontSizeScale}
+              min={0.85} max={1.15} step={0.05}
+              unit="x"
+              onChange={setFontSizeScale}
             />
             {/* Visual Preview */}
             <div className="p-[8px] rounded-[10px] bg-background-800/30 border-[2px] border-background-700 space-y-[6px]">
@@ -226,13 +234,12 @@ export const SettingsPanel = () => {
                 Typography settings affect readability and visual hierarchy across the interface.
               </p>
             </div>
-            {/* Just a dummy extra control for visuals */}
             <SliderControl
               label="Weight Scale"
-              value={400}
-              min={100} max={900} step={100}
-              unit=""
-              onChange={() => { }}
+              value={fontWeightScale}
+              min={0.75} max={1.25} step={0.05}
+              unit="x"
+              onChange={setFontWeightScale}
             />
           </div>
         )}
@@ -268,7 +275,7 @@ export const SettingsPanel = () => {
                 setCopyFeedback('Copied!');
                 setTimeout(() => setCopyFeedback(null), 2000);
               }}
-              className="cursor-pointer w-full mt-[40px] py-[10px] px-[18px] rounded-[10px] bg-background-800 hover:bg-background-700 border-[2px] border-background-700 hover:border-background-600 text-background-300 hover:text-foreground-300 transition-colors text-[12px] font-medium flex items-center justify-center gap-[10px]"
+              className="cursor-pointer w-full mt-[40px] py-[10px] px-[18px] rounded-[10px] bg-background-800 hover:bg-background-700 border-[2px] border-background-700 hover:border-background-600 text-background-300 hover:text-foreground-300 transition-colors text-[13px] font-medium flex items-center justify-center gap-[10px]"
             >
               <FaCopy size={12} />
               {copyFeedback || 'Copy Configuration'}
@@ -286,12 +293,12 @@ function TabButton({ isActive, onClick, icon: Icon, label }: { isActive: boolean
     <button
       onClick={onClick}
       className={`
-        relative z-10 cursor-pointer py-[3px] rounded-[10px] flex items-center justify-center gap-[10px] transition-colors duration-200
+        relative z-10 cursor-pointer py-[7px] rounded-[10px] flex items-center justify-center gap-[10px] transition-colors duration-200
         ${isActive ? "text-foreground-100" : "text-foreground-500 hover:text-foreground-300"}
       `}
     >
       <Icon size={14} />
-      <span className="text-sm font-semibold">{label}</span>
+      <span className="text-[0.72rem] font-[700]">{label}</span>
     </button>
   );
 }
@@ -310,7 +317,7 @@ function ColorRow({ type, color, isExpanded, onToggle, onChange }: any) {
       >
         <div className="flex-1 text-left">
           <div className="text-[12px] font-medium text-foreground-200 capitalize leading-none mb-[4px]">{type}</div>
-          <div className="text-[10px] text-foreground-500 font-mono opacity-60">
+          <div className="text-[12px] text-foreground-500 opacity-60">
             {Math.round(color.l * 100)}% / {color.c.toFixed(2)}
           </div>
         </div>
@@ -335,7 +342,7 @@ function SliderControl({ label, value, min, max, step, unit, onChange }: any) {
     <div className="space-y-[8px]">
       <div className="flex justify-between items-center px-[2px]">
         <label className="text-[12px] font-medium text-foreground-300">{label}</label>
-        <span className="text-[10px] font-mono text-foreground-500 bg-background-800 px-[6px] py-[3px] rounded-[8px] border-[2px] border-background-700">
+        <span className="text-[12px] text-foreground-500 bg-background-800 px-[6px] py-[3px] rounded-[8px] border-[2px] border-background-700">
           {value}{unit}
         </span>
       </div>
@@ -355,6 +362,49 @@ function SliderControl({ label, value, min, max, step, unit, onChange }: any) {
           max={max}
           step={step}
           value={value}
+          onChange={(e) => onChange(parseFloat(e.target.value))}
+          className="absolute w-full h-full opacity-0 cursor-pointer z-10"
+        />
+        {/* Custom Thumb */}
+        <div
+          className="absolute h-[12px] w-[12px] bg-foreground-100 rounded-[10px] border-[2px] border-background-700 pointer-events-none transition-transform duration-100 ease-out group-active:scale-110"
+          style={{ left: `calc(${percentage}% - 8px)` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function TypeScaleSlider({ value, onChange, fontSizeScale }: { value?: number; onChange: (ratio: number) => void; fontSizeScale: number }) {
+  const ratio = value ?? 1.125;
+  // New conservative range: 1.067 - 1.2
+  const percentage = ((ratio - 1.067) / (1.2 - 1.067)) * 100;
+  const scaleName = getScaleName(ratio);
+
+  return (
+    <div className="space-y-[8px]">
+      <div className="flex justify-between items-center px-[2px]">
+        <label className="text-[12px] font-medium text-foreground-300">Type Scale</label>
+        <span className="text-[12px] text-foreground-500 bg-background-800 px-[6px] py-[3px] rounded-[8px] border-[2px] border-background-700">
+          {scaleName} - {ratio.toFixed(3)}
+        </span>
+      </div>
+      <div className="group relative h-[4px] flex items-center">
+        {/* Track Background */}
+        <div className="absolute w-full h-[4px] bg-background-800 rounded-[2px] overflow-hidden border[2px] border-background-700">
+          {/* Active Fill */}
+          <div
+            className="h-full bg-background-200"
+            style={{ width: `${percentage}%` }}
+          />
+        </div>
+        {/* Input */}
+        <input
+          type="range"
+          min="1.067"
+          max="1.2"
+          step="0.001"
+          value={ratio}
           onChange={(e) => onChange(parseFloat(e.target.value))}
           className="absolute w-full h-full opacity-0 cursor-pointer z-10"
         />

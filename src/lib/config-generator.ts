@@ -8,9 +8,36 @@
  * the entire Tailwind scale.
  */
 
+// Type Scale Names and Values - More conservative range
+const scaleNameMap = {
+  1.067: "Minor Second",
+  1.1: "Subtle",
+  1.125: "Major Second",
+  1.15: "Gentle",
+  1.2: "Minor Third",
+} as const;
+
+export function getScaleName(ratio: number): string {
+  const rounded = Math.round(ratio * 1000) / 1000;
+  // Find the closest scale name
+  const entries = Object.entries(scaleNameMap);
+  const closest = entries.reduce((prev, curr) =>
+    Math.abs(curr[0] as unknown as number - ratio) < Math.abs(prev[0] as unknown as number - ratio) ? curr : prev
+  );
+  return closest[1];
+}
+
+
 export interface ThemeConfig {
   radius: number;      // 0 - 1.5 rem
   borderWidth: number; // 0 - 4 px
+}
+
+export interface GeneratedTypeScale {
+  name: string;
+  minSize: number;
+  fluidVw: number;
+  maxSize: number;
 }
 
 /**
@@ -102,8 +129,16 @@ export async function copyToClipboard(text: string): Promise<void> {
  * Updates all CSS variables so the entire site reflects the new values
  * @param radius - Base radius in rem (0 - 1.5)
  * @param borderWidth - Base border width in px (0 - 4)
+ * @param fontSizeScale - Font size scale factor (0.85 - 1.15, optional)
+ * @param fontWeightScale - Font weight scale factor (0.75 - 1.25, optional)
+ * Note: Font sizes are normalized based on font size scale for consistent readability
  */
-export function applyDynamicThemeScales(radius: number, borderWidth: number): void {
+export function applyDynamicThemeScales(
+  radius: number,
+  borderWidth: number,
+  fontSizeScale?: number,
+  fontWeightScale?: number
+): void {
   const root = document.documentElement;
 
   // Define the base Tailwind radius scale (in rem)
@@ -147,6 +182,179 @@ export function applyDynamicThemeScales(radius: number, borderWidth: number): vo
     const scaledValue = value * borderScaleFactor;
     const pxValue = `${scaledValue.toFixed(1)}px`;
     root.style.setProperty(`--border-width-${name}`, pxValue);
+  });
+
+  // Apply font size scale if provided
+  if (fontSizeScale !== undefined) {
+    applyDynamicFontSizeScales(fontSizeScale);
+  }
+
+  // Apply font weight scale if provided
+  if (fontWeightScale !== undefined) {
+    applyDynamicFontWeightScales(fontWeightScale);
+  }
+}
+
+/**
+ * Minimum font size constraints (in rem) for each size level
+ * Ensures text never becomes too small to read comfortably
+ */
+const minFontSizeConstraints = {
+  xs: 0.625,   // 10px minimum for extra small
+  sm: 0.75,    // 12px minimum for small
+  md: 0.875,   // 14px minimum for medium
+  base: 1.0,   // 16px minimum for base
+  lg: 1.125,   // 18px minimum for large
+  xl: 1.25,    // 20px minimum for extra large
+  '2xl': 1.5,  // 24px minimum for 2xl
+  '3xl': 1.75, // 28px minimum for 3xl
+  '4xl': 2.0,  // 32px minimum for 4xl
+  '5xl': 2.5,  // 40px minimum for 5xl
+} as const;
+
+/**
+ * Generates a type scale based on a ratio
+ * @param ratio - The scale ratio (1.067 - 1.2)
+ * @param fontSizeScale - Font size scale factor to apply (0.85 - 1.15)
+ * @param baseSize - The base size in rem (default: 1)
+ * @returns Array of generated type scale sizes with minimum constraints applied
+ */
+export function generateTypeScaleFromRatio(ratio: number, fontSizeScale: number = 1, baseSize: number = 1): GeneratedTypeScale[] {
+  const scale: GeneratedTypeScale[] = [];
+  const names = ['xs', 'sm', 'md', 'base', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl'] as const;
+
+  // Calculate sizes: base is at index 3 (text-base)
+  const baseIndex = 3;
+  const sizes: number[] = [];
+
+  // Generate sizes by multiplying/dividing from base
+  for (let i = 0; i < names.length; i++) {
+    const stepsFromBase = i - baseIndex;
+    if (stepsFromBase === 0) {
+      sizes[i] = baseSize;
+    } else if (stepsFromBase > 0) {
+      sizes[i] = baseSize * Math.pow(ratio, stepsFromBase);
+    } else {
+      sizes[i] = baseSize / Math.pow(ratio, -stepsFromBase);
+    }
+  }
+
+  // For each size, create a clamp value with responsive scaling
+  // Use fluid vw values that scale with viewport width
+  sizes.forEach((size, index) => {
+    const name = names[index];
+    const minConstraint = minFontSizeConstraints[name];
+
+    // Apply fontSizeScale multiplier, but enforce minimum constraint
+    const scaledSize = size * fontSizeScale;
+    const minSize = Math.max(scaledSize * 0.8, minConstraint); // 80% of scaled size, but not below minimum
+    const maxSize = scaledSize * 1.25; // 125% of scaled size
+    // Calculate fluid vw value based on scaled size
+    const fluidVw = scaledSize * 2.2;
+
+    scale.push({
+      name,
+      minSize,
+      fluidVw,
+      maxSize,
+    });
+  });
+
+  return scale;
+}
+
+/**
+ * Applies dynamic font size scales to the DOM based on type scale ratio
+ * Updates all --text-* CSS variables based on the ratio and fontSizeScale
+ * Enforces minimum font sizes to ensure legibility across all configurations
+ * @param typeSizeRatio - Base type scale ratio (1.067 - 1.2)
+ * @param fontSizeScale - Font size scale factor (0.85 - 1.15)
+ */
+export function applyDynamicFontSizeScalesWithRatio(typeSizeRatio: number, fontSizeScale: number): void {
+  const root = document.documentElement;
+  const typeScale = generateTypeScaleFromRatio(typeSizeRatio, fontSizeScale);
+
+  typeScale.forEach(({ name, minSize, fluidVw, maxSize }) => {
+    const scaledMinRem = minSize.toFixed(3);
+    const scaledMaxRem = maxSize.toFixed(3);
+    const scaledFluid = fluidVw.toFixed(2);
+    const clampValue = `clamp(${scaledMinRem}rem, ${scaledFluid}vw, ${scaledMaxRem}rem)`;
+    root.style.setProperty(`--text-${name}`, clampValue);
+  });
+}
+
+/**
+ * Applies dynamic font size scales to the DOM (base scales only, without type scale ratio)
+ * Updates all --text-* CSS variables based on the scale factor
+ * Enforces minimum font sizes to ensure legibility across all configurations
+ * @param fontSizeScale - Font size scale factor (0.85 - 1.15)
+ */
+export function applyDynamicFontSizeScales(fontSizeScale: number): void {
+  const root = document.documentElement;
+
+  // Define the base text size scale (these are the default clamp() values)
+  const baseTextScale = [
+    { name: 'xs', min: 0.750, fluid: 1.5, max: 0.805 },
+    { name: 'sm', min: 0.780, fluid: 2, max: 0.790 },
+    { name: 'md', min: 0.850, fluid: 2, max: 0.900 },
+    { name: 'base', min: 1.000, fluid: 2.2, max: 1.125 },
+    { name: 'lg', min: 1.125, fluid: 2.5, max: 1.25 },
+    { name: 'xl', min: 1.25, fluid: 3, max: 1.5 },
+    { name: '2xl', min: 1.5, fluid: 3.5, max: 2.125 },
+    { name: '3xl', min: 1.75, fluid: 4.5, max: 2.5 },
+    { name: '4xl', min: 2, fluid: 5.5, max: 3 },
+    { name: '5xl', min: 2.5, fluid: 6.5, max: 3.5 },
+  ];
+
+  // Reference scale factor is 1, so we scale all values by the factor
+  baseTextScale.forEach(({ name, min, fluid, max }) => {
+    // Get minimum constraint for this size level
+    const minConstraint = minFontSizeConstraints[name as keyof typeof minFontSizeConstraints];
+
+    // Apply font size scale, but enforce minimum constraints
+    const scaledMin = Math.max(min * fontSizeScale, minConstraint);
+    const scaledMax = max * fontSizeScale;
+
+    const scaledMinRem = scaledMin.toFixed(3);
+    const scaledMaxRem = scaledMax.toFixed(3);
+    const clampValue = `clamp(${scaledMinRem}rem, ${fluid}vw, ${scaledMaxRem}rem)`;
+    root.style.setProperty(`--text-${name}`, clampValue);
+  });
+}
+
+/**
+ * Applies dynamic font weight scales to the DOM
+ * Updates all --font-weight-* CSS variables based on the scale factor
+ * @param fontWeightScale - Font weight scale factor (0.75 - 1.25)
+ */
+export function applyDynamicFontWeightScales(fontWeightScale: number): void {
+  const root = document.documentElement;
+
+  // Define the base Tailwind font weight scale
+  const baseFontWeightScale = [
+    { name: 'thin', value: 100 },
+    { name: 'extralight', value: 200 },
+    { name: 'light', value: 300 },
+    { name: 'normal', value: 400 },
+    { name: 'medium', value: 500 },
+    { name: 'semibold', value: 600 },
+    { name: 'bold', value: 700 },
+    { name: 'extrabold', value: 800 },
+    { name: 'black', value: 900 },
+  ];
+
+  // Calculate scale factor (reference weight is 400, normal)
+  const baseWeightRef = 400;
+  const weightScaleFactor = fontWeightScale;
+
+  // Apply scaled font weight values
+  baseFontWeightScale.forEach(({ name, value }) => {
+    // Scale the weight offset from 400
+    const offset = value - baseWeightRef;
+    const scaledValue = baseWeightRef + offset * weightScaleFactor;
+    // Clamp to 100-900 range
+    const clampedValue = Math.max(100, Math.min(900, Math.round(scaledValue)));
+    root.style.setProperty(`--font-weight-${name}`, clampedValue.toString());
   });
 }
 

@@ -3,7 +3,9 @@ import { type SimpleThemeColors } from "@/constants/themes";
 export interface ThemePreferences {
   colors: SimpleThemeColors;
   typography: {
-    baseFontSize: number;
+    fontSizeScale: number;
+    fontWeightScale: number;
+    typeSizeRatio: number;
   };
   layout: {
     radius: number;
@@ -50,7 +52,8 @@ export function applyThemePreferences(prefs: ThemePreferences): void {
   applyColorsToDom(prefs.colors);
 
   // Apply typography
-  root.style.setProperty("--font-size-base", `${prefs.typography.baseFontSize}px`);
+  root.style.setProperty("--font-size-scale", `${prefs.typography.fontSizeScale}`);
+  root.style.setProperty("--font-weight-scale", `${prefs.typography.fontWeightScale}`);
 
   // Apply layout
   root.style.setProperty("--radius", `${prefs.layout.radius}rem`);

@@ -71,8 +71,133 @@ export default function RootLayout({
                   });
                 };
 
+                const generateTypeScaleFromRatio = (ratio, baseSize) => {
+                  baseSize = baseSize || 1;
+                  const scale = [];
+                  const names = ['xs', 'sm', 'md', 'base', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl'];
+                  const baseIndex = 3;
+                  const sizes = [];
+
+                  for (let i = 0; i < names.length; i++) {
+                    const stepsFromBase = i - baseIndex;
+                    if (stepsFromBase === 0) {
+                      sizes[i] = baseSize;
+                    } else if (stepsFromBase > 0) {
+                      sizes[i] = baseSize * Math.pow(ratio, stepsFromBase);
+                    } else {
+                      sizes[i] = baseSize / Math.pow(ratio, -stepsFromBase);
+                    }
+                  }
+
+                  sizes.forEach((size, index) => {
+                    const minSize = size * 0.8;
+                    const maxSize = size * 1.25;
+                    const fluidVw = size * 2.2;
+                    scale.push({ name: names[index], minSize, fluidVw, maxSize });
+                  });
+
+                  return scale;
+                };
+
+                const applyFontSizeScalesWithRatio = (typeSizeRatio, fontSizeScale) => {
+                  const root = document.documentElement;
+                  const typeScale = generateTypeScaleFromRatio(typeSizeRatio);
+
+                  typeScale.forEach(({ name, minSize, fluidVw, maxSize }) => {
+                    const scaledMin = (minSize * fontSizeScale).toFixed(3);
+                    const scaledMax = (maxSize * fontSizeScale).toFixed(3);
+                    const scaledFluid = (fluidVw * fontSizeScale).toFixed(2);
+                    const clampValue = 'clamp(' + scaledMin + 'rem, ' + scaledFluid + 'vw, ' + scaledMax + 'rem)';
+                    root.style.setProperty('--text-' + name, clampValue);
+                  });
+                };
+
+                const applyFontSizeScales = (fontSizeScale) => {
+                  const root = document.documentElement;
+                  const minFontSizeConstraints = {
+                    xs: 0.625,
+                    sm: 0.75,
+                    md: 0.875,
+                    base: 1.0,
+                    lg: 1.125,
+                    xl: 1.25,
+                    '2xl': 1.5,
+                    '3xl': 1.75,
+                    '4xl': 2.0,
+                    '5xl': 2.5,
+                  };
+                  const baseTextScale = [
+                    { name: 'xs', min: 0.750, fluid: 1.5, max: 0.805 },
+                    { name: 'sm', min: 0.780, fluid: 2, max: 0.790 },
+                    { name: 'md', min: 0.850, fluid: 2, max: 0.900 },
+                    { name: 'base', min: 1.000, fluid: 2.2, max: 1.125 },
+                    { name: 'lg', min: 1.125, fluid: 2.5, max: 1.25 },
+                    { name: 'xl', min: 1.25, fluid: 3, max: 1.5 },
+                    { name: '2xl', min: 1.5, fluid: 3.5, max: 2.125 },
+                    { name: '3xl', min: 1.75, fluid: 4.5, max: 2.5 },
+                    { name: '4xl', min: 2, fluid: 5.5, max: 3 },
+                    { name: '5xl', min: 2.5, fluid: 6.5, max: 3.5 },
+                  ];
+
+                  baseTextScale.forEach(({ name, min, fluid, max }) => {
+                    const minConstraint = minFontSizeConstraints[name];
+                    const scaledMin = Math.max(min * fontSizeScale, minConstraint);
+                    const scaledMax = max * fontSizeScale;
+                    const scaledMinRem = scaledMin.toFixed(3);
+                    const scaledMaxRem = scaledMax.toFixed(3);
+                    const clampValue = 'clamp(' + scaledMinRem + 'rem, ' + fluid + 'vw, ' + scaledMaxRem + 'rem)';
+                    root.style.setProperty('--text-' + name, clampValue);
+                  });
+                };
+
+                const applyFontWeightScales = (fontWeightScale) => {
+                  const root = document.documentElement;
+                  const baseFontWeightScale = [
+                    { name: 'thin', value: 100 },
+                    { name: 'extralight', value: 200 },
+                    { name: 'light', value: 300 },
+                    { name: 'normal', value: 400 },
+                    { name: 'medium', value: 500 },
+                    { name: 'semibold', value: 600 },
+                    { name: 'bold', value: 700 },
+                    { name: 'extrabold', value: 800 },
+                    { name: 'black', value: 900 },
+                  ];
+
+                  const baseWeightRef = 400;
+                  baseFontWeightScale.forEach(({ name, value }) => {
+                    const offset = value - baseWeightRef;
+                    const scaledValue = baseWeightRef + offset * fontWeightScale;
+                    const clampedValue = Math.max(100, Math.min(900, Math.round(scaledValue)));
+                    root.style.setProperty('--font-weight-' + name, clampedValue.toString());
+                  });
+                };
+
                 const applyThemeFromStorage = () => {
                   try {
+                    // Read theme preferences early to apply correct scales before paint
+                    let fontSizeScale = 1;
+                    let fontWeightScale = 1;
+                    let typeSizeRatio = undefined;
+
+                    const prefs = localStorage.getItem('theme-preferences');
+                    if (prefs) {
+                      const parsed = JSON.parse(prefs);
+                      if (parsed.typography) {
+                        fontSizeScale = parsed.typography.fontSizeScale !== undefined ? parsed.typography.fontSizeScale : 1;
+                        fontWeightScale = parsed.typography.fontWeightScale !== undefined ? parsed.typography.fontWeightScale : 1;
+                        typeSizeRatio = parsed.typography.typeSizeRatio;
+                      }
+                    }
+
+                    // Apply typography scales with correct values before DOM paint
+                    if (typeSizeRatio !== undefined) {
+                      applyFontSizeScalesWithRatio(typeSizeRatio, fontSizeScale);
+                    } else {
+                      applyFontSizeScales(fontSizeScale);
+                    }
+                    applyFontWeightScales(fontWeightScale);
+
                     // Apply legacy palette cache
                     const cached = localStorage.getItem('uilab_palette_cache');
                     if (cached) {
@@ -87,12 +212,16 @@ export default function RootLayout({
                       }
                     }
 
-                    // Apply theme preferences (new system)
-                    const prefs = localStorage.getItem('theme-preferences');
+                    // Apply remaining theme preferences
                     if (prefs) {
                       const parsed = JSON.parse(prefs);
-                      if (parsed.typography && parsed.typography.baseFontSize) {
-                        document.documentElement.style.setProperty('--font-size-base', parsed.typography.baseFontSize + 'px');
+                      if (parsed.typography) {
+                        if (parsed.typography.fontSizeScale !== undefined) {
+                          document.documentElement.style.setProperty('--font-size-scale', parsed.typography.fontSizeScale);
+                        }
+                        if (parsed.typography.fontWeightScale !== undefined) {
+                          document.documentElement.style.setProperty('--font-weight-scale', parsed.typography.fontWeightScale);
+                        }
                       }
                       if (parsed.layout) {
                         if (parsed.layout.radius !== undefined) {

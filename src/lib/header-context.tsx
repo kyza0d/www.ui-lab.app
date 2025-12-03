@@ -17,8 +17,12 @@ interface HeaderContextType {
   setPanelPosition: (position: { x: number; y: number }) => void;
   isThemeInitialized: boolean;
   // Typography
-  baseFontSize: number;
-  setBaseFontSize: (size: number) => void;
+  fontSizeScale: number;
+  setFontSizeScale: (scale: number) => void;
+  fontWeightScale: number;
+  setFontWeightScale: (scale: number) => void;
+  typeSizeRatio: number;
+  setTypeSizeRatio: (ratio: number) => void;
   // Layout
   radius: number;
   setRadius: (value: number) => void;
@@ -37,7 +41,9 @@ function initializePreferencesSync() {
     return {
       colors: themes["Vitesse"]["dark"],
       mode: "dark" as const,
-      baseFontSize: 14,
+      fontSizeScale: 1,
+      fontWeightScale: 1,
+      typeSizeRatio: 1.125,
       radius: 0.5,
       borderWidth: 1,
       spacingScale: 1,
@@ -50,7 +56,9 @@ function initializePreferencesSync() {
     return {
       colors: savedPrefs.colors,
       mode: savedPrefs.mode as "light" | "dark",
-      baseFontSize: savedPrefs.typography.baseFontSize,
+      fontSizeScale: savedPrefs.typography.fontSizeScale ?? 1,
+      fontWeightScale: savedPrefs.typography.fontWeightScale ?? 1,
+      typeSizeRatio: savedPrefs.typography.typeSizeRatio ?? 1.125,
       radius: savedPrefs.layout.radius,
       borderWidth: savedPrefs.layout.borderWidth,
       spacingScale: savedPrefs.layout.spacingScale,
@@ -63,7 +71,9 @@ function initializePreferencesSync() {
     return {
       colors: cachedPalette.colors,
       mode: cachedPalette.themeMode as "light" | "dark",
-      baseFontSize: 14,
+      fontSizeScale: 1,
+      fontWeightScale: 1,
+      typeSizeRatio: 1.125,
       radius: 0.5,
       borderWidth: 1,
       spacingScale: 1,
@@ -74,7 +84,9 @@ function initializePreferencesSync() {
   return {
     colors: themes["Vitesse"]["dark"],
     mode: "dark" as const,
-    baseFontSize: 14,
+    fontSizeScale: 1,
+    fontWeightScale: 1,
+    typeSizeRatio: 1.125,
     radius: 0.5,
     borderWidth: 1,
     spacingScale: 1,
@@ -91,7 +103,9 @@ export function HeaderProvider({ children }: { children: React.ReactNode }) {
   const [isThemeInitialized, setIsThemeInitialized] = useState(false);
 
   // Typography
-  const [baseFontSize, setBaseFontSize] = useState(initialPrefs.baseFontSize);
+  const [fontSizeScale, setFontSizeScale] = useState(initialPrefs.fontSizeScale);
+  const [fontWeightScale, setFontWeightScale] = useState(initialPrefs.fontWeightScale);
+  const [typeSizeRatio, setTypeSizeRatio] = useState(initialPrefs.typeSizeRatio);
 
   // Layout
   const [radius, setRadius] = useState(initialPrefs.radius);
@@ -113,8 +127,12 @@ export function HeaderProvider({ children }: { children: React.ReactNode }) {
     panelPosition,
     setPanelPosition,
     isThemeInitialized,
-    baseFontSize,
-    setBaseFontSize,
+    fontSizeScale,
+    setFontSizeScale,
+    fontWeightScale,
+    setFontWeightScale,
+    typeSizeRatio,
+    setTypeSizeRatio,
     radius,
     setRadius,
     borderWidth,
