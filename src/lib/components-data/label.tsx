@@ -116,7 +116,7 @@ export function Example() {
           Error State
         </Label>
         <Input id="error" error placeholder="Error" />
-        <p className="text-sm text-red-600">This field is required</p>
+        <p className="text-sm text-danger-600">This field is required</p>
       </div>
     </div>
   );
@@ -286,7 +286,7 @@ export const labelDetail: ComponentDetail = {
               Error State
             </Label>
             <Input id="error" error placeholder="Error" />
-            <p className="text-sm text-red-600">This field is required</p>
+            <p className="text-sm text-danger-600">This field is required</p>
           </div>
         </div>
       ),

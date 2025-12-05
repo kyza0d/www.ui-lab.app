@@ -174,7 +174,7 @@ export function Example() {
   return (
     <div className="space-y-2 w-full max-w-sm">
       <TextArea error placeholder="Invalid input" />
-      <p className="text-sm text-red-600">This field is required</p>
+      <p className="text-sm text-danger-600">This field is required</p>
     </div>
   );
 }`;
@@ -340,7 +340,7 @@ export const textareaDetail: ComponentDetail = {
       preview: (
         <div className="space-y-2 w-full max-w-sm">
           <TextArea error placeholder="Invalid input" />
-          <p className="text-sm text-red-600">This field is required</p>
+          <p className="text-sm text-danger-600">This field is required</p>
         </div>
       ),
     },

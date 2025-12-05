@@ -35,6 +35,16 @@ const toastControls: ControlDef[] = [
     defaultValue: "bottom-left",
   },
   {
+    name: "spawnDirection",
+    label: "Spawn Direction",
+    type: "select",
+    options: [
+      { label: "From Top", value: "top" },
+      { label: "From Bottom", value: "bottom" },
+    ],
+    defaultValue: "top",
+  },
+  {
     name: "duration",
     label: "Auto-dismiss (ms)",
     type: "select",
@@ -317,6 +327,7 @@ export const toastDetail: ComponentDetail = {
               description: "Toast description goes here",
               variant: props.variant,
               position: props.position,
+              spawnDirection: props.spawnDirection,
               duration: props.duration === "Infinity" ? Infinity : parseInt(props.duration),
             })
           }
@@ -575,11 +586,11 @@ export const toastDetail: ComponentDetail = {
       description: "Red toast for errors",
       code: `toast({ title: "Error", description: "Something went wrong", variant: "destructive" })`,
       preview: (
-        <div className="bg-error-50 border border-error-300 text-error-900 rounded-lg shadow-lg flex items-start gap-3 p-3 w-full max-w-sm">
-          <FaCircleExclamation className="w-5 h-5 text-error-600 flex-shrink-0 mt-0.5" />
+        <div className="bg-danger-50 border border-danger-300 text-danger-900 rounded-lg shadow-lg flex items-start gap-3 p-3 w-full max-w-sm">
+          <FaCircleExclamation className="w-5 h-5 text-danger-600 flex-shrink-0 mt-0.5" />
           <div className="flex-1">
-            <h4 className="font-semibold text-error-900">Error</h4>
-            <p className="text-sm text-error-800 mt-1">Something went wrong</p>
+            <h4 className="font-semibold text-danger-900">Error</h4>
+            <p className="text-sm text-danger-800 mt-1">Something went wrong</p>
           </div>
         </div>
       ),
