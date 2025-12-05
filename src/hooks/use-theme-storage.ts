@@ -74,7 +74,10 @@ export function useThemeStorage(options: ThemeStorageOptions) {
         colors.accent,
         currentThemeMode,
         0,
-        colors.semantic
+        colors.semantic,
+        colors.accentChromaLimit ?? 0.30,
+        colors.accentEasing,
+        colors.accentChromaScaling
       );
 
       const bgVars = paletteToCssVars("background", palettes.background);
@@ -86,11 +89,11 @@ export function useThemeStorage(options: ThemeStorageOptions) {
       // Add semantic colors if available
       if (palettes.semantic) {
         const successVars = paletteToCssVars("success", palettes.semantic.success);
-        const errorVars = paletteToCssVars("error", palettes.semantic.error);
+        const dangerVars = paletteToCssVars("danger", palettes.semantic.danger);
         const warningVars = paletteToCssVars("warning", palettes.semantic.warning);
         const infoVars = paletteToCssVars("info", palettes.semantic.info);
 
-        allColorVars = { ...allColorVars, ...successVars, ...errorVars, ...warningVars, ...infoVars };
+        allColorVars = { ...allColorVars, ...successVars, ...dangerVars, ...warningVars, ...infoVars };
       }
 
       // Apply to DOM synchronously

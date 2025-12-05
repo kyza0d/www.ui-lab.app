@@ -518,7 +518,12 @@ function generateColorPaletteCSS(
     colors.background,
     colors.foreground,
     colors.accent,
-    mode
+    mode,
+    0,
+    colors.semantic,
+    colors.accentChromaLimit ?? 0.30,
+    colors.accentEasing,
+    colors.accentChromaScaling
   );
 
   const lines: string[] = [];

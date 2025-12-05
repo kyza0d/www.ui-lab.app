@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from 'react';
+import React, { forwardRef, useImperativeHandle, useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { cva, type VariantProps } from 'class-variance-authority';
@@ -16,7 +16,7 @@ const toastVariants = cva(
     variants: {
       variant: {
         default: 'bg-background-900 border-background-600 text-foreground-200',
-        destructive: 'bg-error-50 border-error-500/50 text-error-900',
+        destructive: 'bg-danger-50 border-danger-500/50 text-danger-900',
         success: 'bg-success-50 border-success-500/50 text-success-900',
         info: 'bg-info-50 border-info-500/50 text-info-900',
         warning: 'bg-warning-50 border-warning-500/50 text-warning-900',
@@ -32,7 +32,7 @@ const titleVariants = cva('font-semibold', {
   variants: {
     variant: {
       default: 'text-foreground-50',
-      destructive: 'text-error-950',
+      destructive: 'text-danger-950',
       success: 'text-success-950',
       info: 'text-info-950',
       warning: 'text-warning-950',
@@ -47,7 +47,7 @@ const descriptionVariants = cva('text-sm mt-1', {
   variants: {
     variant: {
       default: 'text-foreground-300',
-      destructive: 'text-error-950',
+      destructive: 'text-danger-950',
       success: 'text-success-950',
       info: 'text-info-950',
       warning: 'text-warning-950',
@@ -62,7 +62,7 @@ const closeButtonVariants = cva('p-2 cursor-pointer rounded-md flex-shrink-0 tra
   variants: {
     variant: {
       default: 'hover:bg-background-700 text-foreground-300 hover:text-foreground-50',
-      destructive: 'hover:bg-error-500/30 text-error-900 hover:text-error-950',
+      destructive: 'hover:bg-danger-500/30 text-danger-900 hover:text-danger-950',
       success: 'hover:bg-success-500/30 text-success-900 hover:text-success-950',
       info: 'hover:bg-info-500/30 text-info-900 hover:text-info-950',
       warning: 'hover:bg-warning-500/30 text-warning-600 hover:text-warning-950',
@@ -74,7 +74,7 @@ const closeButtonVariants = cva('p-2 cursor-pointer rounded-md flex-shrink-0 tra
 });
 
 const toastIcons = {
-  destructive: <FaCircleExclamation className="w-5 h-5 text-error-800 flex-shrink-0" />,
+  destructive: <FaCircleExclamation className="w-5 h-5 text-danger-800 flex-shrink-0" />,
   success: <FaCircleCheck className="w-5 h-5 text-success-800 flex-shrink-0" />,
   info: <FaCircleInfo className="w-5 h-5 text-info-800 flex-shrink-0" />,
   warning: <FaTriangleExclamation className="w-5 h-5 text-warning-800 flex-shrink-0" />,
@@ -85,92 +85,69 @@ interface ToastComponentProps {
   toast: ToastData;
 }
 
-const getAnimationParams = (position: ToastPosition = 'bottom-left') => {
+export const Toast = forwardRef<HTMLLIElement, ToastComponentProps>(function Toast({ toast }, ref) {
+  const innerRef = useRef<HTMLLIElement>(null);
+  useImperativeHandle(ref, () => innerRef.current!);
+
+  const { id, title, description, jsx, variant = 'default', duration = 5000, onDismiss, position = 'bottom-left' } = toast;
   const isTop = position.startsWith('top');
-  return {
-    from: isTop ? { opacity: 0, y: '-100%' } : { opacity: 0, y: '100%' },
-    to: isTop ? { opacity: 0, y: '-100%' } : { opacity: 0, y: '100%' },
-  };
-};
 
-export const Toast: React.FC<ToastComponentProps> = ({ toast }) => {
-  const toastRef = useRef<HTMLLIElement>(null);
-  const { id, title, description, jsx, variant = 'default', duration = 5000, open = true, onDismiss, position = 'bottom-left' } = toast;
+  const handleDismiss = () => {
+    if (!innerRef.current) return;
 
-  const animationParams = getAnimationParams(position);
-
-  const handleDismiss = React.useCallback(() => {
-    if (!toastRef.current) return;
-
-    gsap.to(toastRef.current, {
+    gsap.to(innerRef.current, {
       opacity: 0,
-      y: animationParams.to.y,
+      y: isTop ? -40 : 40,
       height: 0,
-      paddingTop: 0,
-      paddingBottom: 0,
       marginTop: 0,
       marginBottom: 0,
+      padding: 0,
       duration: 0.4,
       ease: 'power3.in',
       onComplete: () => {
-        if (onDismiss) {
-          onDismiss();
-        }
+        onDismiss?.();
         dispatch({ type: 'DISMISS_TOAST', toastId: id });
       },
     });
-  }, [id, onDismiss, animationParams]);
+  };
 
-  useEffect(() => {
+  // Auto dismiss
+  React.useEffect(() => {
     if (duration === Infinity) return;
-    const timer = setTimeout(() => {
-      handleDismiss();
-    }, duration);
+    const t = setTimeout(handleDismiss, duration);
+    return () => clearTimeout(t);
+  }, [duration]);
 
-    return () => clearTimeout(timer);
-  }, [duration, handleDismiss]);
-
-  useEffect(() => {
-    if (!open) {
-      handleDismiss();
-    }
-  }, [open, handleDismiss]);
-
-  useGSAP(() => {
-    gsap.from(toastRef.current, {
-      opacity: animationParams.from.opacity,
-      y: animationParams.from.y,
-      duration: 0.5,
-      ease: 'power3.out',
-    });
-  }, { scope: toastRef });
+  // Note: Entry animation is coordinated with layout system in toaster.tsx
+  // The layout system handles the spawn animation (fromTo with direction-aware positioning)
+  // This fade-in provides initial opacity before layout animation takes over
 
   const icon = toastIcons[variant as keyof typeof toastIcons];
 
   return (
     <li
-      ref={toastRef}
-      className={cn(toastVariants({ variant: variant as any }))}
+      ref={innerRef}
+      className={cn(toastVariants({ variant }), 'origin-center')}
+      style={{ willChange: 'transform, opacity, height' }}
     >
-      {icon && (
-        <div className="flex-shrink-0 mt-0.5">{icon}</div>
-      )}
+      {icon && <div className="flex-shrink-0 mt-0.5">{icon}</div>}
       <div className="flex-1 min-w-0">
         {jsx || (
           <>
-            {title && <h4 className={titleVariants({ variant: variant as any })}>{title}</h4>}
-            {description && <p className={descriptionVariants({ variant: variant as any })}>{description}</p>}
+            {title && <h4 className={titleVariants({ variant })}>{title}</h4>}
+            {description && <p className={descriptionVariants({ variant })}>{description}</p>}
           </>
         )}
       </div>
       <button
         onClick={handleDismiss}
-        className={closeButtonVariants({ variant: variant as any })}
+        className={closeButtonVariants({ variant })}
         aria-label="Dismiss"
-        type="button"
       >
         <HiX className="w-4 h-4" />
       </button>
     </li>
   );
-};
+});
+
+

@@ -88,6 +88,7 @@ function loadPreferencesFromStorage() {
         background: cachedPalette.colors.background,
         foreground: cachedPalette.colors.foreground,
         accent: cachedPalette.colors.accent,
+        semantic: cachedPalette.colors.semantic ? Object.keys(cachedPalette.colors.semantic) : undefined,
       },
       mode: cachedPalette.themeMode,
     });
