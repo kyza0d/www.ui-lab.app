@@ -1,4 +1,4 @@
-import { type OklchColor, type ShadeScale, type SemanticColors } from '@/lib/color-utils';
+import { type OklchColor, type ShadeScale, type SemanticColors, type EasingFunction, type ChromaScalingFunction, PaletteEasing, ChromaScaling } from '@/lib/color-utils';
 
 export const DEFAULT_THEME_NAME = "Vitesse";
 export const DEFAULT_THEME_VARIANT = "light";
@@ -10,6 +10,9 @@ export interface SimpleThemeColors {
   backgroundShade?: ShadeScale;
   foregroundShade?: ShadeScale;
   accentShade?: ShadeScale;
+  accentChromaLimit?: number;
+  accentEasing?: EasingFunction;
+  accentChromaScaling?: ChromaScalingFunction;
   semantic?: SemanticColors;
 }
 
@@ -33,17 +36,20 @@ export const themes: Record<string, ThemeVariants> = {
       backgroundShade: 950,
       foreground: { l: 0.6, c: 0, h: 0 },
       foregroundShade: 300,
-      accent: { l: 0.6, c: 0, h: 0 },
+      accent: { l: 0.55, c: 0.15, h: 250 },
       accentShade: 500,
+      accentChromaLimit: 0.35,
+      accentEasing: PaletteEasing.aggressiveAccent,
+      accentChromaScaling: ChromaScaling.desaturateModerate,
       semantic: {
         success: {
           light: { color: { l: 0.90, c: 0.20, h: 142 }, chromaLimit: 0.25 },
           dark: { color: { l: 0.90, c: 0.20, h: 142 }, chromaLimit: 0.25 },
           hueRange: { min: 120, max: 160, label: "Green" },
         },
-        error: {
-          light: { color: { l: 0.90, c: 0.20, h: 25 }, chromaLimit: 0.25 },
-          dark: { color: { l: 0.90, c: 0.20, h: 25 }, chromaLimit: 0.25 },
+        danger: {
+          light: { color: { l: 0.90, c: 0.30, h: 25 }, chromaLimit: 0.25 },
+          dark: { color: { l: 0.90, c: 0.30, h: 25 }, chromaLimit: 0.25 },
           hueRange: { min: 0, max: 40, label: "Red" },
         },
         warning: {
@@ -64,22 +70,25 @@ export const themes: Record<string, ThemeVariants> = {
       backgroundShade: 900,
       foreground: { l: 0.4, c: 0, h: 0 },
       foregroundShade: 100,
-      accent: { l: 0.4, c: 0, h: 0 },
+      accent: { l: 0.55, c: 0.15, h: 250 },
       accentShade: 500,
+      accentChromaLimit: 0.35,
+      accentEasing: PaletteEasing.aggressiveAccent,
+      accentChromaScaling: ChromaScaling.desaturateModerate,
       semantic: {
         success: {
           light: { color: { l: 0.90, c: 0.20, h: 142 }, chromaLimit: 0.25 },
           dark: { color: { l: 0.90, c: 0.20, h: 142 }, chromaLimit: 0.25 },
           hueRange: { min: 120, max: 160, label: "Green" },
         },
-        error: {
-          light: { color: { l: 0.90, c: 0.20, h: 25 }, chromaLimit: 0.25 },
-          dark: { color: { l: 0.90, c: 0.20, h: 25 }, chromaLimit: 0.25 },
+        danger: {
+          light: { color: { l: 0.90, c: 0.30, h: 25 }, chromaLimit: 0.25 },
+          dark: { color: { l: 0.90, c: 0.30, h: 25 }, chromaLimit: 0.25 },
           hueRange: { min: 0, max: 40, label: "Red" },
         },
         warning: {
           light: { color: { l: 0.90, c: 0.20, h: 65 }, chromaLimit: 0.25 },
-          dark: { color: { l: 0.90, c: 0.20, h: 65 }, chromaLimit: 0.25 },
+          dark: { color: { l: 0.90, c: 0.30, h: 65 }, chromaLimit: 0.25 },
           hueRange: { min: 50, max: 80, label: "Yellow" },
         },
         info: {

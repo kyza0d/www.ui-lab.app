@@ -143,6 +143,19 @@ export interface ColorPalette {
   950: OklchColor;
 }
 
+export type EasingFunction = (normalizedShade: number) => number;
+export type ChromaScalingFunction = (normalizedShade: number) => number;
+
+export interface PaletteEasingConfig {
+  // Easing function to apply to lightness scale
+  // normalizedShade is 0 for 50, 0.5 for 500, 1.0 for 950
+  easing?: EasingFunction;
+  // Chroma scaling function to control saturation at each shade
+  // normalizedShade is 0 for 50, 0.5 for 500, 1.0 for 950
+  // Returns a multiplier (0-1) applied to the base chroma
+  chromaScaling?: ChromaScalingFunction;
+}
+
 export type ThemeMode = 'light' | 'dark';
 
 const LIGHTNESS_SCALE_DARK: Record<ShadeScale, number> = {
@@ -191,6 +204,203 @@ const LIGHTNESS_SCALE_SEMANTIC: Record<ShadeScale, number> = {
   950: 0.120,  // Very dark
 };
 
+// Accent-specific lightness scale optimized for brightness in shade 50
+const LIGHTNESS_SCALE_ACCENT_DARK: Record<ShadeScale, number> = {
+  50: 0.995,   // Maximum brightness for accent-50
+  100: 0.970,
+  200: 0.920,
+  300: 0.840,
+  400: 0.650,
+  500: 0.500,
+  600: 0.320,
+  700: 0.260,
+  800: 0.230,
+  900: 0.210,
+  950: 0.180,
+};
+
+/**
+ * Predefined easing functions for palette lightness distribution.
+ * These functions map normalized shade values (0-1) to easing curves
+ * that control how lightness is distributed across the palette.
+ */
+export const PaletteEasing = {
+  /**
+   * Linear easing - no transformation (default behavior)
+   */
+  linear: (t: number): number => t,
+
+  /**
+   * Ease-in (quadratic) - shades get lighter more gradually
+   */
+  easeInQuad: (t: number): number => t * t,
+
+  /**
+   * Ease-out (quadratic) - shades get lighter more quickly at first
+   */
+  easeOutQuad: (t: number): number => 1 - (1 - t) * (1 - t),
+
+  /**
+   * Ease-in-out (quadratic) - smooth S-curve
+   */
+  easeInOutQuad: (t: number): number =>
+    t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2,
+
+  /**
+   * Exponential ease-out - makes bright shades much brighter
+   * Perfect for accent palettes where 50 needs to be very bright
+   */
+  exponentialBrightness: (t: number): number => {
+    // Maps the normalized shade to a curve that:
+    // - Keeps 50 (t=0) very bright (near 1.0)
+    // - Transitions smoothly through mid-tones
+    // - Returns to normal distribution for darker shades
+    if (t < 0.3) {
+      // First 30% (shades 50-300) get aggressively brightened
+      return 1 - Math.pow(1 - t, 3) * 0.3;
+    }
+    // Beyond 30%, interpolate smoothly to normal scale
+    return 0.7 + (t - 0.3) / 0.7 * 0.3;
+  },
+
+  /**
+   * Aggressive brightness boost for accent colors
+   * Makes accent-50 exceptionally bright for high contrast
+   */
+  aggressiveAccent: (t: number): number => {
+    if (t < 0.2) {
+      // Shades 50-200 get very aggressive brightness boost
+      return Math.max(0.88, 1 - Math.pow(1 - t / 0.2, 2.5) * 0.12);
+    }
+    if (t < 0.4) {
+      // Shades 200-400 smooth transition
+      return 0.88 - (t - 0.2) / 0.2 * 0.38;
+    }
+    // Normal distribution for darker shades
+    return 0.5 + (t - 0.4) / 0.6 * 0.5;
+  },
+
+  /**
+   * Gentle brightness boost - subtler effect
+   */
+  gentleBrightness: (t: number): number => {
+    if (t < 0.25) {
+      return 1 - Math.pow(1 - t / 0.25, 2) * 0.1;
+    }
+    return 0.9 + (t - 0.25) / 0.75 * 0.1;
+  },
+};
+
+/**
+ * Chroma scaling functions to control saturation levels at different shades
+ */
+export const ChromaScaling = {
+  /**
+   * Linear chroma - no transformation (default behavior)
+   */
+  linear: (t: number): number => 1.0,
+
+  /**
+   * Aggressive desaturation for bright shades
+   * Makes accent-50 nearly white by heavily reducing chroma
+   * accent-50 gets ~20% chroma, gradually increases through palette
+   */
+  desaturateBright: (t: number): number => {
+    if (t < 0.2) {
+      // Shades 50-200: heavily desaturate (20-50% of original chroma)
+      return 0.2 + (t / 0.2) * 0.3;
+    }
+    if (t < 0.5) {
+      // Shades 200-500: gradual increase (50-85% of original chroma)
+      return 0.5 + ((t - 0.2) / 0.3) * 0.35;
+    }
+    // Shades 500+: normal to high chroma (85-100% of original chroma)
+    return 0.85 + ((t - 0.5) / 0.5) * 0.15;
+  },
+
+  /**
+   * Gentle desaturation for bright shades
+   * More subtle version, makes accent-50 lighter without being washed out
+   * accent-50 gets ~50% chroma
+   */
+  desaturateGentle: (t: number): number => {
+    if (t < 0.25) {
+      // Shades 50-300: gently reduce chroma (50-70% of original)
+      return 0.5 + (t / 0.25) * 0.2;
+    }
+    // Beyond 300: normal chroma (70-100%)
+    return 0.7 + ((t - 0.25) / 0.75) * 0.3;
+  },
+
+  /**
+   * Moderate desaturation - balance between gentle and aggressive
+   * accent-50 gets ~35% chroma
+   */
+  desaturateModerate: (t: number): number => {
+    if (t < 0.2) {
+      // Shades 50-200: reduce to 35-60% of original chroma
+      return 0.35 + (t / 0.2) * 0.25;
+    }
+    if (t < 0.5) {
+      // Shades 200-500: increase to 60-88% of original chroma
+      return 0.6 + ((t - 0.2) / 0.3) * 0.28;
+    }
+    // Shades 500+: normal to high chroma (88-100%)
+    return 0.88 + ((t - 0.5) / 0.5) * 0.12;
+  },
+};
+
+/**
+ * Map shade values to normalized positions (0-1) for easing functions
+ */
+const SHADE_TO_NORMALIZED_MAP: Record<ShadeScale, number> = {
+  50: 0.0,
+  100: 0.1,
+  200: 0.2,
+  300: 0.3,
+  400: 0.4,
+  500: 0.5,
+  600: 0.6,
+  700: 0.7,
+  800: 0.8,
+  900: 0.9,
+  950: 1.0,
+};
+
+/**
+ * Apply easing function to a lightness scale
+ */
+export function applyEasingToScale(
+  scale: Record<ShadeScale, number>,
+  easing?: EasingFunction
+): Record<ShadeScale, number> {
+  if (!easing) return scale;
+
+  const easedScale: Partial<Record<ShadeScale, number>> = {};
+  const shades: ShadeScale[] = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+
+  // Get the lightness range from the original scale
+  const lightnessValues = shades.map((s) => scale[s]);
+  const minLightness = Math.min(...lightnessValues);
+  const maxLightness = Math.max(...lightnessValues);
+  const lightnessRange = maxLightness - minLightness;
+
+  for (const shade of shades) {
+    const normalizedShade = SHADE_TO_NORMALIZED_MAP[shade];
+    const originalLightness = scale[shade];
+
+    // Apply easing to normalized position
+    const easedNormalized = easing(normalizedShade);
+
+    // Map back to lightness range
+    const easedLightness = minLightness + easedNormalized * lightnessRange;
+
+    easedScale[shade] = Math.max(0.01, Math.min(0.99, easedLightness));
+  }
+
+  return easedScale as Record<ShadeScale, number>;
+}
+
 export function getLightnessScale(mode: ThemeMode): Record<ShadeScale, number> {
   return mode === 'light' ? LIGHTNESS_SCALE_LIGHT : LIGHTNESS_SCALE_DARK;
 }
@@ -212,44 +422,74 @@ export function getAdjustedLightnessScale(mode: ThemeMode = 'dark', lightnessShi
   return adjusted as Record<ShadeScale, number>;
 }
 
-function getChromaFactor(shade: ShadeScale, chromaConstraint: number = 1.0): number {
+function getChromaFactor(shade: ShadeScale, chromaConstraint: number = 1.0, isAccent: boolean = false): number {
   // Shade-specific chroma factors control saturation at each lightness level.
   // Lighter shades (50, 100, 200) use lower factors (0.4-0.65) for subtlety.
   // Mid-range shades (300-600) use higher factors (0.8-1.0) for prominence.
   // Darker shades (700-950) use medium-to-low factors (0.55-0.9) for readability.
+  // Accent colors use higher factors throughout for enhanced vibrancy.
   // These factors are multiplied by chromaConstraint (derived from chromaLimit)
   // to create a palette where saturation scales appropriately with lightness.
   const baseFactor = (() => {
-    switch (shade) {
-      case 50:
-        return 0.4;
-      case 100:
-        return 0.5;
-      case 200:
-        return 0.65;
-      case 300:
-        return 0.8;
-      case 400:
-        return 0.9;
-      case 500:
-        return 1.0;
-      case 600:
-        return 0.95;
-      case 700:
-        return 0.9;
-      case 800:
-        return 0.75;
-      case 900:
-        return 0.65;
-      case 950:
-        return 0.55;
+    if (isAccent) {
+      // Accent colors: significantly higher chroma throughout for vibrancy
+      switch (shade) {
+        case 50:
+          return 0.75;
+        case 100:
+          return 0.80;
+        case 200:
+          return 0.90;
+        case 300:
+          return 1.0;
+        case 400:
+          return 1.05;
+        case 500:
+          return 1.1;
+        case 600:
+          return 1.05;
+        case 700:
+          return 1.0;
+        case 800:
+          return 0.95;
+        case 900:
+          return 0.85;
+        case 950:
+          return 0.75;
+      }
+    } else {
+      // Standard colors
+      switch (shade) {
+        case 50:
+          return 0.4;
+        case 100:
+          return 0.5;
+        case 200:
+          return 0.65;
+        case 300:
+          return 0.8;
+        case 400:
+          return 0.9;
+        case 500:
+          return 1.0;
+        case 600:
+          return 0.95;
+        case 700:
+          return 0.9;
+        case 800:
+          return 0.75;
+        case 900:
+          return 0.65;
+        case 950:
+          return 0.55;
+      }
     }
   })();
 
   return baseFactor * chromaConstraint;
 }
 
-export type SemanticColorType = 'success' | 'error' | 'warning' | 'info';
+export type SemanticColorType = 'success' | 'danger' | 'warning' | 'info';
 
 export interface HueRange {
   min: number;
@@ -273,7 +513,7 @@ export type SemanticColors = Record<SemanticColorType, SemanticColorConfig>;
 
 export interface SemanticColorPalettes {
   success: ColorPalette;
-  error: ColorPalette;
+  danger: ColorPalette;
   warning: ColorPalette;
   info: ColorPalette;
 }
@@ -292,13 +532,24 @@ export function generateColorPalette(
   mode: ThemeMode = 'dark',
   lightnessShift: number = 0,
   chromaLimit: number = 0.010,
-  useSemanticScale: boolean = false
+  useSemanticScale: boolean = false,
+  isAccent: boolean = false,
+  easing?: EasingFunction,
+  chromaScaling?: ChromaScalingFunction
 ): ColorPalette {
   const palette: Partial<ColorPalette> = {};
 
   // For semantic colors, use the semantic scale as the relative progression
   // but preserve the base color's lightness as the offset
-  let lightnessScale = useSemanticScale ? getSemanticLightnessScale() : getLightnessScale(mode);
+  // For accent colors, use the optimized accent lightness scale for enhanced brightness
+  let lightnessScale: Record<ShadeScale, number>;
+  if (useSemanticScale) {
+    lightnessScale = getSemanticLightnessScale();
+  } else if (isAccent && mode === 'dark') {
+    lightnessScale = LIGHTNESS_SCALE_ACCENT_DARK;
+  } else {
+    lightnessScale = getLightnessScale(mode);
+  }
 
   // If using semantic scale, offset all values by the difference between
   // the base color's lightness and the semantic scale's base lightness
@@ -311,6 +562,11 @@ export function generateColorPalette(
       const baseScale = getSemanticLightnessScale()[shade];
       (lightnessScale as any)[shade] = Math.max(0.01, Math.min(0.99, baseScale + lightnessOffset));
     }
+  }
+
+  // Apply easing function to the lightness scale if provided
+  if (easing) {
+    lightnessScale = applyEasingToScale(lightnessScale, easing);
   }
 
   const targetBaseLightness = lightnessScale[baseShade];
@@ -328,7 +584,14 @@ export function generateColorPalette(
 
   for (const shade of shades) {
     const targetLightness = lightnessScale[shade];
-    const chromaFactor = getChromaFactor(shade, chromaConstraint);
+    let chromaFactor = getChromaFactor(shade, chromaConstraint, isAccent);
+
+    // Apply chroma scaling if provided
+    if (chromaScaling) {
+      const normalizedShade = SHADE_TO_NORMALIZED_MAP[shade];
+      const chromaScale = chromaScaling(normalizedShade);
+      chromaFactor = chromaFactor * chromaScale;
+    }
 
     let adjustedLightness = targetLightness + lightnessShift;
     adjustedLightness = Math.max(0.01, Math.min(0.99, adjustedLightness));
@@ -349,7 +612,10 @@ export function generateThemePalettes(
   accent: OklchColor,
   mode: ThemeMode = 'dark',
   lightnessShift: number = 0,
-  semanticColors?: SemanticColors
+  semanticColors?: SemanticColors,
+  accentChromaLimit: number = 0.30,
+  accentEasing?: EasingFunction,
+  accentChromaScaling?: ChromaScalingFunction
 ): {
   background: ColorPalette;
   foreground: ColorPalette;
@@ -364,7 +630,7 @@ export function generateThemePalettes(
   } = {
     background: generateColorPalette(background, 500, mode, lightnessShift),
     foreground: generateColorPalette(foreground, 500, mode, lightnessShift),
-    accent: generateColorPalette(accent, 500, mode, lightnessShift),
+    accent: generateColorPalette(accent, 500, mode, lightnessShift, accentChromaLimit, true, false, accentEasing, accentChromaScaling),
   };
 
   if (semanticColors) {
@@ -380,12 +646,12 @@ export function generateThemePalettes(
         semanticColors.success[modeConfig].chromaLimit ?? 0.025,
         true  // useSemanticScale
       ),
-      error: generateColorPalette(
-        semanticColors.error[modeConfig].color,
+      danger: generateColorPalette(
+        semanticColors.danger[modeConfig].color,
         500,
         mode,
         lightnessShift,
-        semanticColors.error[modeConfig].chromaLimit ?? 0.025,
+        semanticColors.danger[modeConfig].chromaLimit ?? 0.025,
         true  // useSemanticScale
       ),
       warning: generateColorPalette(
@@ -442,11 +708,11 @@ export function applyPalettesToDocument(palettes: {
 
   if (palettes.semantic) {
     const successVars = paletteToCssVars('success', palettes.semantic.success);
-    const errorVars = paletteToCssVars('error', palettes.semantic.error);
+    const dangerVars = paletteToCssVars('danger', palettes.semantic.danger);
     const warningVars = paletteToCssVars('warning', palettes.semantic.warning);
     const infoVars = paletteToCssVars('info', palettes.semantic.info);
 
-    allVars = { ...allVars, ...successVars, ...errorVars, ...warningVars, ...infoVars };
+    allVars = { ...allVars, ...successVars, ...dangerVars, ...warningVars, ...infoVars };
   }
 
   Object.entries(allVars).forEach(([varName, value]) => {
@@ -493,11 +759,11 @@ export function logColorVariablesForExport(palettes: {
       output += `--color-success-${shade}: ${cssValue};\n`;
     }
 
-    output += '\n/* Semantic Colors - Error (50-950) */\n';
+    output += '\n/* Semantic Colors - Danger (50-950) */\n';
     for (const shade of shades) {
-      const color = palettes.semantic.error[shade];
+      const color = palettes.semantic.danger[shade];
       const cssValue = oklchToCss(color);
-      output += `--color-error-${shade}: ${cssValue};\n`;
+      output += `--color-danger-${shade}: ${cssValue};\n`;
     }
 
     output += '\n/* Semantic Colors - Warning (50-950) */\n';
