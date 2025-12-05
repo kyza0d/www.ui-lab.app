@@ -137,7 +137,10 @@ export function ComponentConfigurator({
         currentThemeColors.accent,
         currentThemeMode,
         0,
-        currentThemeColors.semantic
+        currentThemeColors.semantic,
+        currentThemeColors.accentChromaLimit ?? 0.30,
+        currentThemeColors.accentEasing,
+        currentThemeColors.accentChromaScaling
       );
       const customTheme = generateShikiTheme(palettes, currentThemeMode, `custom-${currentThemeMode}`);
       setShikiTheme(customTheme);

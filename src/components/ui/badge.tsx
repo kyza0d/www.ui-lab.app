@@ -3,29 +3,34 @@ import { cn } from "@/lib/utils";
 import React from "react";
 
 const badgeVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all",
+  "inline-flex items-center justify-center gap-2 font-medium transition-all",
   {
     variants: {
       variant: {
         default:
-          "bg-background-200 text-background-950 border border-background-300",
+          "bg-background-900 text-background-300 border border-background-700",
         success:
-          "bg-success-100 text-success-900 border border-success-400",
+          "bg-success-100 text-success-900 border border-success-300",
         warning:
-          "bg-warning-100 text-warning-900 border border-warning-400",
+          "bg-warning-100 text-warning-900 border border-warning-300",
         danger:
-          "bg-error-100 text-error-900 border border-error-400",
-        info: "bg-info-100 text-info-900 border border-info-400",
+          "bg-danger-100 text-danger-900 border border-danger-300",
+        info: "bg-info-100 text-info-900 border border-info-300",
       },
       size: {
         sm: "px-2 py-1 text-xs",
         md: "px-3 py-1.5 text-sm",
         lg: "px-4 py-2 text-base",
       },
+      pill: {
+        true: "rounded-full",
+        false: "rounded-md",
+      },
     },
     defaultVariants: {
       variant: "default",
       size: "md",
+      pill: false,
     },
   }
 );

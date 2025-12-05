@@ -88,18 +88,18 @@
   --color-success-900: var(--success-900, oklch(93.0% 0.160 142.0));
   --color-success-950: var(--success-950, oklch(94.0% 0.160 142.0));
 
-  /* Semantic Colors - Error (50-950) */
-  --color-error-50: var(--error-50, oklch(16.0% 0.000 25.0));
-  --color-error-100: var(--error-100, oklch(29.0% 0.015 25.0));
-  --color-error-200: var(--error-200, oklch(31.0% 0.030 25.0));
-  --color-error-300: var(--error-300, oklch(42.0% 0.053 25.0));
-  --color-error-400: var(--error-400, oklch(55.0% 0.075 25.0));
-  --color-error-500: var(--error-500, oklch(60.0% 0.105 25.0));
-  --color-error-600: var(--error-600, oklch(80.0% 0.135 25.0));
-  --color-error-700: var(--error-700, oklch(83.0% 0.143 25.0));
-  --color-error-800: var(--error-800, oklch(91.0% 0.147 25.0));
-  --color-error-900: var(--error-900, oklch(93.0% 0.150 25.0));
-  --color-error-950: var(--error-950, oklch(94.0% 0.150 25.0));
+  /* Semantic Colors - Danger (50-950) */
+  --color-danger-50: var(--danger-50, oklch(16.0% 0.000 25.0));
+  --color-danger-100: var(--danger-100, oklch(29.0% 0.015 25.0));
+  --color-danger-200: var(--danger-200, oklch(31.0% 0.030 25.0));
+  --color-danger-300: var(--danger-300, oklch(42.0% 0.053 25.0));
+  --color-danger-400: var(--danger-400, oklch(55.0% 0.075 25.0));
+  --color-danger-500: var(--danger-500, oklch(60.0% 0.105 25.0));
+  --color-danger-600: var(--danger-600, oklch(80.0% 0.135 25.0));
+  --color-danger-700: var(--danger-700, oklch(83.0% 0.143 25.0));
+  --color-danger-800: var(--danger-800, oklch(91.0% 0.147 25.0));
+  --color-danger-900: var(--danger-900, oklch(93.0% 0.150 25.0));
+  --color-danger-950: var(--danger-950, oklch(94.0% 0.150 25.0));
 
   /* Semantic Colors - Warning (50-950) */
   --color-warning-50: var(--warning-50, oklch(16.0% 0.000 65.0));
@@ -167,12 +167,11 @@
 }
 
 
-::selection {
-  background-color: color-mix(in srgb, var(--color-accent-500) 20%, transparent);
-}
+::selection { background-color: color-mix(in srgb, var(--color-accent-500) 20%, transparent) }
+::-moz-selection { background-color: color-mix(in srgb, var(--color-accent-500) 20%, transparent) }
 
-::-moz-selection {
-  background-color: color-mix(in srgb, var(--color-accent-500) 20%, transparent);
+* {
+  /* caret-color: var(--color-accent-700) */
 }
 
 .accent-icon {
