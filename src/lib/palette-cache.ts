@@ -16,27 +16,19 @@ export function getCachedPalette(): CachedPalette | null {
   try {
     const cached = localStorage.getItem(PALETTE_CACHE_KEY);
     if (!cached) {
-      console.debug('[Palette] No cached palette found');
       return null;
     }
 
     const parsed = JSON.parse(cached) as CachedPalette & { version?: number };
 
     if (!parsed.colors || !parsed.cssVariables || !parsed.themeMode) {
-      console.debug('[Palette] Invalid cached palette structure');
       return null;
     }
 
     if (!parsed.colors.background || !parsed.colors.foreground || !parsed.colors.accent) {
-      console.debug('[Palette] Missing required color keys in cache');
       return null;
     }
 
-    console.debug('[Palette] Returning cached palette:', {
-      bg: parsed.colors.background,
-      fg: parsed.colors.foreground,
-      accent: parsed.colors.accent,
-    });
 
     return {
       colors: parsed.colors,
@@ -45,7 +37,6 @@ export function getCachedPalette(): CachedPalette | null {
       timestamp: parsed.timestamp || Date.now(),
     };
   } catch (e) {
-    console.debug('[Palette] Error reading cached palette:', e);
     return null;
   }
 }
@@ -66,16 +57,6 @@ export function cachePalette(
       version: PALETTE_CACHE_VERSION,
     };
     localStorage.setItem(PALETTE_CACHE_KEY, JSON.stringify(toCache));
-    console.debug('[Theme] Palette cached:', {
-      colors: {
-        background: colors.background,
-        foreground: colors.foreground,
-        accent: colors.accent,
-      },
-      colorCount: Object.keys(colors).length,
-      varCount: Object.keys(cssVariables).length,
-      themeMode,
-    });
   } catch (error) {
     console.warn('[Theme] Failed to cache palette:', error);
   }
