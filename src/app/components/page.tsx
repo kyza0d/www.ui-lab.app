@@ -1,10 +1,51 @@
 "use client";
 
 import Link from "next/link";
-import { componentRegistry } from "@/lib/component-registry";
+import { componentRegistry, ComponentCategory, getComponentsByCategory } from "@/lib/component-registry";
 import { cn } from "@/lib/utils";
 import { Sidebar } from "@/components/Sidebar";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+
+const categoryLabels: Record<ComponentCategory, { label: string; description: string }> = {
+  input: {
+    label: "Input Components",
+    description: "Form inputs for capturing user data",
+  },
+  display: {
+    label: "Display Components",
+    description: "Components for presenting information",
+  },
+  feedback: {
+    label: "Feedback Components",
+    description: "Components for system notifications and feedback",
+  },
+  navigation: {
+    label: "Navigation Components",
+    description: "Components for organizing and navigating content",
+  },
+  container: {
+    label: "Container Components",
+    description: "Components for wrapping and structuring content",
+  },
+  action: {
+    label: "Action Components",
+    description: "Components for triggering user actions",
+  },
+  composition: {
+    label: "Composition Components",
+    description: "Components that combine other components",
+  },
+};
+
+const categoryOrder: ComponentCategory[] = [
+  "action",
+  "input",
+  "display",
+  "feedback",
+  "navigation",
+  "container",
+  "composition",
+];
 
 export default function ComponentsPage() {
   return (
@@ -31,35 +72,57 @@ export default function ComponentsPage() {
                 </p>
               </div>
 
-              {/* Components Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {componentRegistry.map((component) => (
-                  <Link key={component.id} href={`/components/${component.id}`}>
-                    <div
-                      className={cn(
-                        "h-full rounded-xl border border-background-700 overflow-hidden",
-                        "hover:border-background-600",
-                        "cursor-pointer group",
-                        "flex flex-col"
-                      )}
-                    >
-                      {/* Component Preview */}
-                      <div className="px-2 flex items-center justify-center min-h-30 bg-background-900 border-b border-background-700 group-hover:border-background-600">
-                        {component.preview}
-                      </div>
+              {/* Organized Components by Category */}
+              <div className="space-y-12">
+                {categoryOrder.map((category) => {
+                  const componentsInCategory = getComponentsByCategory(category);
+                  if (componentsInCategory.length === 0) return null;
 
-                      {/* Component Info */}
-                      <div className="p-3 space-y-2">
-                        <h4 className="font-semibold text-foreground-50 group-hover:text-foreround-50">
-                          {component.name}
-                        </h4>
-                        <p className="text-sm text-foreground-400 line-clamp-2">
-                          {component.description}
+                  return (
+                    <div key={category} className="space-y-4">
+                      {/* Category Header */}
+                      <div className="space-y-2">
+                        <h3 className="text-2xl font-semibold text-foreground-50">
+                          {categoryLabels[category].label}
+                        </h3>
+                        <p className="text-sm text-foreground-400">
+                          {categoryLabels[category].description}
                         </p>
                       </div>
+
+                      {/* Components Grid */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {componentsInCategory.map((component) => (
+                          <Link key={component.id} href={`/components/${component.id}`}>
+                            <div
+                              className={cn(
+                                "h-full rounded-xl border border-background-700 overflow-hidden",
+                                "hover:border-background-600",
+                                "cursor-pointer group",
+                                "flex flex-col"
+                              )}
+                            >
+                              {/* Component Preview */}
+                              <div className="px-4 flex items-center justify-center min-h-30 bg-background-900 border-b border-background-700 group-hover:border-background-600">
+                                {component.preview}
+                              </div>
+
+                              {/* Component Info */}
+                              <div className="p-3 space-y-2">
+                                <h4 className="font-semibold text-foreground-50 group-hover:text-foreround-50">
+                                  {component.name}
+                                </h4>
+                                <p className="text-sm text-foreground-400 line-clamp-2">
+                                  {component.description}
+                                </p>
+                              </div>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
                     </div>
-                  </Link>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </main>
