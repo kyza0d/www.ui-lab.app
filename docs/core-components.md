@@ -1,87 +1,69 @@
-  - ✅ Button - Primary interactive component
-  - ✅ Select - Dropdown selection
-  - ✅ Separator - Visual divider
-  - ✅ Logo - Branding component
+Tier 1 - High Impact
 
-  ---
-  Core Components Needed (Priority Order)
+1. Modal/Dialog
+  - Blocking overlay interactions
+  - Confirmation dialogs
+  - Forms in modals
+  - Side panels/drawers
+2. Card
+  - Container for form sections
+  - Header/body/footer structure
+  - Elevation/shadow variants
+  - Essential for layout
+3. Dropdown/Menu - Different from Select
+  - Action menus (more options)
+  - Context menus
+  - Cascading submenus
+  - Works with buttons
 
-  Form Components
+   Tabs - Multi-section navigation
+  - Switch between content sections
+  - Icon support
+  - Accessible tab management
 
-  1. Input - Text input field
-    - Text, email, password, number variants
-    - Placeholder support
-    - Disabled & error states
-    - Icon support (prefix/suffix)
-    - Sizes: sm, md, lg
-  2. Label - Form field labels
-    - Required indicator
-    - Optional helper text
-    - Error state styling
-  3. TextArea - Multi-line text input
-    - Resizable option
-    - Character count
-    - Placeholder support
-    - Disabled/error states
-  4. Checkbox - Single checkbox or group
-    - Checked/unchecked states
-    - Indeterminate state
-    - Disabled state
-    - With labels
-  5. Radio - Radio button group
-    - Mutually exclusive selection
-    - Grouping support
-    - Disabled state
-    - With descriptions
-  6. Form Wrapper - Form context/container
-    - Error boundary
-    - Submit handling
-    - Validation context
-    - Reset functionality
+Tier 2 - Polish & UX
 
-  Feedback Components
+5. Pagination - Data navigation
+  - Next/prev buttons
+  - Page numbers
+  - Jump to page
+  - Common in data tables
+6. Progress/Loading States
+  - Progress bar (linear)
+  - Spinner/loader (circular)
+  - Skeleton loader (content placeholder)
+  - Needed for async operations
+7. Accordion - Collapsible sections
+  - FAQ layouts
+  - Settings grouping
+  - Space-efficient content
+8. Table - Data display
+  - Sorting, filtering
+  - Striped rows
+  - Sortable headers
+  - Important if showing lists
 
-  7. Badge - Status/tag indicators
-    - Variants: default, success, warning, danger, info
-    - Sizes: sm, md, lg
-    - Dismissible option
-    - Icon support
-  8. Alert - Message notifications
-    - Variants: success, warning, error, info
-    - Title + description
-    - Dismissible
-    - Icon support
-    - Action buttons
-  9. Toast - Transient notifications
-    - Auto-dismiss timer
-    - Action buttons
-    - Different types (success, error, info, warning)
-  10. Tooltip - Hover information
-    - Positioning (top, right, bottom, left)
-    - Delayed appearance
-    - Dark/light variants
-  11. Popover - Floating content container
-    - Positioned relative to trigger
-    - Click outside to close
-    - Arrow indicator
+Tier 3 - Nice to Have
 
-  Structure Components
+9. Alert - Distinct from Toast
+  - Persistent notifications
+  - Dismissible option
+  - Validation messages
+10. Breadcrumb - Navigation trail
+11. Code Block - You might have this already for showcase
+12. Switch/Toggle - Boolean state selection
+13. Slider/Range - Numeric input alternative
+14. File Upload - Common form pattern
+15. Combobox - Searchable select hybrid
 
-  12. Card - Content container
-    - Header section
-    - Body section
-    - Footer section
-    - Hover states
-    - Variants: flat, elevated, outlined
-  13. Tabs - Tab navigation
-    - Tab switching
-    - Content panels
-    - Icon support
-    - Disabled tabs
-  14. Breadcrumb - Navigation trail
-    - Separator customization
-    - Active/inactive states
-    - Icon support
+My Top 3 Recommendations (besides Modal)
+
+Card → Dropdown/Menu → Tabs
+
+These three unlock:
+- Better layout structure (Card)
+- Richer interactions (Dropdown)
+- Multi-view interfaces (Tabs)
 
   Button Enhancements (Critical)
 
