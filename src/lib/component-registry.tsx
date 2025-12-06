@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { buttonDetail } from "./components-data/button";
+import { ButtonGroup, ButtonGroupItem } from "@/components/ui/button-group";
+import { buttonGroupDetail } from "./components-data/button-group";
 import {
   Select,
   SelectContent,
@@ -41,14 +43,15 @@ import {
 import { contextMenuDetail } from "./components-data/context-menu";
 import { Switch } from "@/components/ui/switch";
 import { switchDetail } from "./components-data/switch";
-import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { progressDetail } from "./components-data/progress";
 import { cardDetail } from "./components-data/card";
-import { CommandPalette } from "@/components/ui/command-palette";
 import { commandPaletteDetail } from "./components-data/command-palette";
-import { Confirmation } from "@/components/ui/confirmation";
 import { confirmationComponentDetail } from "./components-data/confirmation";
+import { Divider } from "@/components/ui/divider";
+import { dividerDetail } from "./components-data/divider";
 import { ComponentDetail } from "@/types/component";
-import { FaWpforms, FaBell, FaCircleQuestion, FaWindowRestore, FaSliders, FaToggleOn } from "react-icons/fa6";
+import { FaBell, FaCircleQuestion, FaRectangleList, FaSquare, FaWindowRestore } from "react-icons/fa6";
 import { FaPencil, FaKeyboard, FaShieldHalved } from "react-icons/fa6";
 
 export type ComponentCategory =
@@ -59,6 +62,18 @@ export type ComponentCategory =
   | 'container'
   | 'action'
   | 'composition'
+  | 'layout'
+
+export const categoryLabels: Record<ComponentCategory, string> = {
+  input: "Input",
+  display: "Display",
+  feedback: "Feedback",
+  navigation: "Navigation",
+  container: "Container",
+  action: "Action",
+  composition: "Composition",
+  layout: "Layout",
+};
 
 export interface ComponentMetadata {
   id: string;
@@ -75,10 +90,26 @@ export const componentRegistry: ComponentMetadata[] = [
     name: buttonDetail.name,
     description: buttonDetail.description,
     category: 'action',
-    relatedComponents: [],
+    relatedComponents: ["button-group"],
     preview: (
       <div className="flex flex-wrap gap-2">
         <Button size="sm">Small</Button>
+      </div>
+    ),
+  },
+  {
+    id: "button-group",
+    name: buttonGroupDetail.name,
+    description: buttonGroupDetail.description,
+    category: 'action',
+    relatedComponents: ["button"],
+    preview: (
+      <div className="flex flex-wrap gap-2">
+        <ButtonGroup variant="secondary" spacing="tight" showDividers>
+          <ButtonGroupItem size="md">Item 1</ButtonGroupItem>
+          <ButtonGroupItem size="md" isSelected>Item 2</ButtonGroupItem>
+          <ButtonGroupItem size="md">Item 3</ButtonGroupItem>
+        </ButtonGroup>
       </div>
     ),
   },
@@ -200,7 +231,7 @@ export const componentRegistry: ComponentMetadata[] = [
     preview: (
       <div className="flex items-center justify-center h-22">
         <Popover content="Click to show">
-          <button className="px-3 py-2 rounded-lg bg-background-100 text-background-950 hover:bg-background-200 text-sm">
+          <button className="px-3 py-2 rounded-lg border border-background-600 bg-background-700 text-foreground-300 hover:bg-background-600 text-sm">
             Click me
           </button>
         </Popover>
@@ -240,20 +271,6 @@ export const componentRegistry: ComponentMetadata[] = [
     preview: (
       <div className="flex items-center justify-center h-22">
         <FaWindowRestore className="w-9 h-9 text-accent-500" />
-      </div>
-    ),
-  },
-  {
-    id: "slider",
-    name: sliderDetail.name,
-    description: sliderDetail.description,
-    category: 'input',
-    relatedComponents: ['input', 'label'],
-    preview: (
-      <div className="w-48">
-        <Slider.Root min={0} max={100} defaultValue={[50]}>
-          <Slider.Thumb />
-        </Slider.Root>
       </div>
     ),
   },
@@ -301,8 +318,34 @@ export const componentRegistry: ComponentMetadata[] = [
     relatedComponents: ['checkbox', 'radio', 'label'],
     preview: (
       <div className="flex items-center gap-3">
-        <Switch defaultChecked={false} />
-        <Switch defaultChecked={true} />
+        <Switch size="sm" defaultChecked={false} />
+        <Switch size="sm" defaultChecked={true} />
+      </div>
+    ),
+  },
+  {
+    id: "slider",
+    name: sliderDetail.name,
+    description: sliderDetail.description,
+    category: 'input',
+    relatedComponents: ['input', 'label'],
+    preview: (
+      <div className="w-48">
+        <Slider.Root min={0} max={100} defaultValue={[50]}>
+          <Slider.Thumb />
+        </Slider.Root>
+      </div>
+    ),
+  },
+  {
+    id: "progress",
+    name: progressDetail.name,
+    description: progressDetail.description,
+    category: 'feedback',
+    relatedComponents: ['slider'],
+    preview: (
+      <div className="w-48 space-y-2">
+        <Progress value={60} size="md" />
       </div>
     ),
   },
@@ -313,14 +356,9 @@ export const componentRegistry: ComponentMetadata[] = [
     category: 'container',
     relatedComponents: ['modal'],
     preview: (
-      <Card className="max-w-sm">
-        <Card.Header>
-          <h3 className="font-semibold text-foreground-100">Card Title</h3>
-        </Card.Header>
-        <Card.Body>
-          <p className="text-foreground-300">Card content goes here</p>
-        </Card.Body>
-      </Card>
+      <div className="flex items-center justify-center h-22">
+        <FaRectangleList className="w-9 h-9 text-accent-500" />
+      </div>
     ),
   },
   {
@@ -347,11 +385,35 @@ export const componentRegistry: ComponentMetadata[] = [
       </div>
     ),
   },
+  {
+    id: "divider",
+    name: dividerDetail.name,
+    description: dividerDetail.description,
+    category: 'layout',
+    relatedComponents: ['card', 'modal'],
+    preview: (
+      <div className="space-y-8 min-w-40">
+        <Divider className="mb-4" variant="solid" size="md" color="default" />
+        <Divider variant="dashed" size="md" color="subtle" />
+      </div>
+    ),
+  },
 ];
 
 // Helper functions
 export function getComponentsByCategory(category: ComponentCategory): ComponentMetadata[] {
   return componentRegistry.filter(c => c.category === category)
+}
+
+export function getComponentsGroupedByCategory(): Record<ComponentCategory, ComponentMetadata[]> {
+  const categories: ComponentCategory[] = ['input', 'display', 'feedback', 'navigation', 'container', 'action', 'composition', 'layout'];
+  const grouped: Record<ComponentCategory, ComponentMetadata[]> = {} as Record<ComponentCategory, ComponentMetadata[]>;
+
+  categories.forEach(category => {
+    grouped[category] = getComponentsByCategory(category);
+  });
+
+  return grouped;
 }
 
 export function getRelatedComponents(id: string): ComponentMetadata[] {
@@ -364,6 +426,7 @@ export function getRelatedComponents(id: string): ComponentMetadata[] {
 
 const componentDetails: Record<string, ComponentDetail> = {
   button: buttonDetail,
+  "button-group": buttonGroupDetail,
   input: inputDetail,
   label: labelDetail,
   select: selectDetail,
@@ -377,12 +440,14 @@ const componentDetails: Record<string, ComponentDetail> = {
   toast: toastDetail,
   modal: modalDetail,
   slider: sliderDetail,
+  progress: progressDetail,
   tabs: tabsDetail,
   "context-menu": contextMenuDetail,
   switch: switchDetail,
   card: cardDetail,
   "command-palette": commandPaletteDetail,
   confirmation: confirmationComponentDetail,
+  divider: dividerDetail,
 };
 
 export function getComponentById(id: string): ComponentDetail | undefined {

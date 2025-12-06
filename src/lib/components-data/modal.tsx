@@ -76,7 +76,7 @@ function ConfirmationModalPreview(props: any) {
       </Modal>
 
       {confirmed && (
-        <div className="mt-4 p-3 bg-accent-600/20 border border-accent-600 rounded-md">
+        <div className="mt-4 p-3 bg-accent-500/20 border border-accent-500 rounded-md">
           <p className="text-sm text-accent-100">
             Item deleted successfully!
           </p>
@@ -176,17 +176,17 @@ function AlertModalPreview(props: any) {
     success: {
       title: "Success!",
       message: "Your action was completed successfully.",
-      color: "bg-accent-600/20 border-accent-600",
+      color: "bg-success-600/40 text-success-700 border-success-600/50",
     },
     error: {
       title: "Error",
       message: "Something went wrong. Please try again.",
-      color: "bg-red-600/20 border-red-600",
+      color: "bg-danger-600/40 text-danger-700 border-danger-600/50",
     },
     warning: {
       title: "Warning",
       message: "Please review your action before proceeding.",
-      color: "bg-yellow-600/20 border-yellow-600",
+      color: "bg-warning-600/40 text-warning-700 border-warning-600/50",
     },
   };
 
@@ -213,7 +213,7 @@ function AlertModalPreview(props: any) {
         closeButton={props.closeButton}
       >
         <div className={`p-4 rounded-lg border ${alert.color}`}>
-          <p className="text-sm text-foreground-100">{alert.message}</p>
+          <p className="text-sm">{alert.message}</p>
         </div>
         <div className="mt-4">
           <Button
@@ -364,7 +364,7 @@ export function Example() {
       </Modal>
 
       {confirmed && (
-        <div className="mt-4 p-3 bg-accent-600/20 border border-accent-600 rounded-md">
+        <div className="mt-4 p-3 bg-accent-500/20 border border-accent-500 rounded-md">
           <p className="text-sm text-accent-100">Item deleted successfully!</p>
         </div>
       )}
@@ -468,12 +468,12 @@ export function Example() {
     success: {
       title: "Success!",
       message: "Your action was completed successfully.",
-      color: "bg-accent-600/20 border-accent-600",
+      color: "bg-accent-500/20 border-accent-500",
     },
     error: {
       title: "Error",
       message: "Something went wrong. Please try again.",
-      color: "bg-red-600/20 border-red-600",
+      color: "bg-danger-600/20 border-danger-600",
     },
     warning: {
       title: "Warning",
@@ -576,7 +576,7 @@ export const modalDetail: ComponentDetail = {
   overview: (
     <div className="space-y-4 text-foreground-300">
       <p>
-        The Modal component displays content in a centered dialog that blocks interaction with the page behind it. It's built with accessibility in mind and includes keyboard handling (Escape to close) and backdrop click handling.
+        The Modal component displays content in a centedanger dialog that blocks interaction with the page behind it. It's built with accessibility in mind and includes keyboard handling (Escape to close) and backdrop click handling.
       </p>
       <p>
         Use modals for important user interactions like confirmations, forms, alerts, or when you need focused user attention. The component supports various sizes and can include headers, bodies, and footers.

@@ -604,6 +604,72 @@ function generateRadiusScaleCSS(radius: number): string {
 }
 
 /**
+ * Generates fluid spacing CSS with clamp-based scaling
+ * @param spacingScale - Spacing scale factor (0.75 - 1.25)
+ * @returns CSS variables for fluid spacing
+ */
+function generateFluidSpacingCSS(spacingScale: number): string {
+  // Base spacing values with fluid vw components
+  const baseSpacing = [
+    { name: 'xs', min: 0.125, fluid: 0.5, max: 0.2 },
+    { name: 'sm', min: 0.2, fluid: 1, max: 0.35 },
+    { name: 'base', min: 0.35, fluid: 1.5, max: 0.5 },
+    { name: 'md', min: 0.5, fluid: 2, max: 0.75 },
+    { name: 'lg', min: 0.75, fluid: 2.5, max: 1.0 },
+    { name: 'xl', min: 1.0, fluid: 3, max: 1.5 },
+    { name: '2xl', min: 1.5, fluid: 4, max: 2.0 },
+  ];
+
+  const lines: string[] = [];
+  baseSpacing.forEach(({ name, min, fluid, max }) => {
+    const scaledMin = (min * spacingScale).toFixed(3);
+    const scaledFluid = (fluid * spacingScale).toFixed(2);
+    const scaledMax = (max * spacingScale).toFixed(3);
+    lines.push(`  --spacing-${name}: clamp(${scaledMin}rem, ${scaledFluid}vw, ${scaledMax}rem);`);
+  });
+
+  // Primary spacing variable for general use
+  const scaledMin = (0.2 * spacingScale).toFixed(3);
+  const scaledFluid = (2.5 * spacingScale).toFixed(2);
+  const scaledMax = (0.25 * spacingScale).toFixed(3);
+  lines.push(`  --spacing: clamp(${scaledMin}rem, ${scaledFluid}vw, ${scaledMax}rem);`);
+
+  return lines.join('\n');
+}
+
+/**
+ * Applies dynamic fluid spacing scales to the DOM
+ * @param spacingScale - Spacing scale factor (0.75 - 1.25)
+ */
+export function applyDynamicSpacingScale(spacingScale: number): void {
+  const root = document.documentElement;
+
+  const baseSpacing = [
+    { name: 'xs', min: 0.125, fluid: 0.5, max: 0.2 },
+    { name: 'sm', min: 0.2, fluid: 1, max: 0.35 },
+    { name: 'base', min: 0.35, fluid: 1.5, max: 0.5 },
+    { name: 'md', min: 0.5, fluid: 2, max: 0.75 },
+    { name: 'lg', min: 0.75, fluid: 2.5, max: 1.0 },
+    { name: 'xl', min: 1.0, fluid: 3, max: 1.5 },
+    { name: '2xl', min: 1.5, fluid: 4, max: 2.0 },
+  ];
+
+  baseSpacing.forEach(({ name, min, fluid, max }) => {
+    const scaledMin = (min * spacingScale).toFixed(3);
+    const scaledFluid = (fluid * spacingScale).toFixed(2);
+    const scaledMax = (max * spacingScale).toFixed(3);
+    const clampValue = `clamp(${scaledMin}rem, ${scaledFluid}vw, ${scaledMax}rem)`;
+    root.style.setProperty(`--spacing-${name}`, clampValue);
+  });
+
+  const scaledMin = (0.2 * spacingScale).toFixed(3);
+  const scaledFluid = (2.5 * spacingScale).toFixed(2);
+  const scaledMax = (0.25 * spacingScale).toFixed(3);
+  const clampValue = `clamp(${scaledMin}rem, ${scaledFluid}vw, ${scaledMax}rem)`;
+  root.style.setProperty('--spacing', clampValue);
+}
+
+/**
  * Generates a complete @theme block with all design system values
  * This is the main export function for the configuration page
  */
@@ -621,6 +687,7 @@ export function generateFullThemeConfig(
   const colorCSS = generateColorPaletteCSS(colors, mode);
   const fontWeightCSS = generateFontWeightCSS(fontWeightScale);
   const radiusCSS = generateRadiusScaleCSS(radius);
+  const spacingCSS = generateFluidSpacingCSS(spacingScale);
 
   return `@import "tailwindcss";
 
@@ -643,7 +710,8 @@ ${colorCSS}
 ${fontWeightCSS}
 
   --spacing-scale: ${spacingScale.toFixed(2)};
-  --spacing: calc(4px * var(--spacing-scale));
+
+${spacingCSS}
 
 ${radiusCSS}
 

@@ -194,7 +194,7 @@ export function Example() {
       </div>
 
       {value && (
-        <div className="p-3 bg-accent-600/20 border border-accent-600 rounded-md">
+        <div className="p-3 bg-accent-500/20 border border-accent-500 rounded-md">
           <p className="text-sm text-accent-100">
             <span className="font-semibold">Selected:</span> {value}
           </p>
@@ -308,7 +308,7 @@ export function Example() {
       </div>
 
       {submitted && (
-        <div className="p-4 bg-accent-600/20 border border-accent-600 rounded-lg">
+        <div className="p-4 bg-accent-500/20 border border-accent-500 rounded-lg">
           <p className="text-sm font-medium text-accent-100 mb-2">Task Created</p>
           <div className="text-xs text-foreground-300 space-y-1">
             <p>Department: <span className="font-semibold text-foreground-100">{formData.department}</span></p>
@@ -493,7 +493,7 @@ export const selectDetail: ComponentDetail = {
             </div>
 
             {value && (
-              <div className="p-3 bg-accent-600/20 border border-accent-600 rounded-md">
+              <div className="p-3 bg-accent-500/20 border border-accent-500 rounded-md">
                 <p className="text-sm text-accent-100">
                   <span className="font-semibold">Selected:</span> {value}
                 </p>
@@ -647,7 +647,7 @@ export const selectDetail: ComponentDetail = {
             </div>
 
             {submitted && (
-              <div className="p-4 bg-accent-600/20 border border-accent-600 rounded-lg">
+              <div className="p-4 bg-accent-500/20 border border-accent-500 rounded-lg">
                 <p className="text-sm font-medium text-accent-100 mb-2">Task Created</p>
                 <div className="text-xs text-foreground-300 space-y-1">
                   <p>Department: <span className="font-semibold text-foreground-100">{formData.department}</span></p>

@@ -27,6 +27,12 @@ const switchControls: ControlDef[] = [
     type: "toggle",
     defaultValue: false,
   },
+  {
+    name: "pill",
+    label: "Pill",
+    type: "toggle",
+    defaultValue: false,
+  },
 ];
 
 const switchBasicCode = `import { Switch } from "@/components/ui/switch";
@@ -144,6 +150,38 @@ export function Example() {
   );
 }`;
 
+const switchPillCode = `import { Switch } from "@/components/ui/switch";
+import { useState } from "react";
+
+export function Example() {
+  const [smallChecked, setSmallChecked] = useState(false);
+  const [mediumChecked, setMediumChecked] = useState(true);
+  const [largeChecked, setLargeChecked] = useState(false);
+
+  return (
+    <div className="flex items-center gap-6">
+      <Switch
+        size="sm"
+        pill
+        checked={smallChecked}
+        onCheckedChange={setSmallChecked}
+      />
+      <Switch
+        size="md"
+        pill
+        checked={mediumChecked}
+        onCheckedChange={setMediumChecked}
+      />
+      <Switch
+        size="lg"
+        pill
+        checked={largeChecked}
+        onCheckedChange={setLargeChecked}
+      />
+    </div>
+  );
+}`;
+
 export const switchDetail: ComponentDetail = {
   id: "switch",
   name: "Switch",
@@ -173,6 +211,7 @@ export const switchDetail: ComponentDetail = {
           size={props.size as any}
           checked={props.checked}
           disabled={props.disabled}
+          {...(props.pill && { pill: true })}
         />
       ),
     },
@@ -254,6 +293,19 @@ export const switchDetail: ComponentDetail = {
         </div>
       ),
     },
+    {
+      id: "pill",
+      title: "Pill Variant",
+      description: "Switch with fully rounded pill shape.",
+      code: switchPillCode,
+      preview: (
+        <div className="flex items-center gap-6">
+          <Switch size="sm" pill defaultChecked={false} />
+          <Switch size="md" pill defaultChecked={true} />
+          <Switch size="lg" pill defaultChecked={false} />
+        </div>
+      ),
+    },
   ],
 
   variants: [
@@ -284,6 +336,20 @@ export const switchDetail: ComponentDetail = {
       description: "Disabled switch in the on state.",
       code: `<Switch disabled={true} defaultChecked={true} />`,
       preview: <Switch disabled={true} defaultChecked={true} />,
+    },
+    {
+      id: "pill-off",
+      name: "Pill Off",
+      description: "Pill-shaped switch in the off state.",
+      code: `<Switch pill defaultChecked={false} />`,
+      preview: <Switch pill defaultChecked={false} />,
+    },
+    {
+      id: "pill-on",
+      name: "Pill On",
+      description: "Pill-shaped switch in the on state.",
+      code: `<Switch pill defaultChecked={true} />`,
+      preview: <Switch pill defaultChecked={true} />,
     },
   ],
 };

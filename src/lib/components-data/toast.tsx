@@ -4,7 +4,8 @@ import { toast } from "@/components/ui/toast/use-toast";
 import { ComponentDetail } from "@/types/component";
 import { ControlDef } from "@/components/component-configurator";
 import { Button } from "@/components/ui/button";
-import { FaCircleCheck, FaCircleExclamation, FaCircleInfo, FaTriangleExclamation } from "react-icons/fa6";
+import { Badge } from "@/components/ui/badge";
+import { FaCircleCheck, FaCircleExclamation, FaCircleInfo, FaTriangleExclamation, FaCloudArrowUp } from "react-icons/fa6";
 
 const toastControls: ControlDef[] = [
   {
@@ -283,6 +284,52 @@ export function Example() {
   );
 }`;
 
+const toastRichCode = `import { toast } from "@/components/ui/toast/use-toast";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+
+export function Example() {
+  return (
+    <Button
+      onClick={() =>
+        toast({
+          jsx: (
+            <div className="space-y-3 w-full">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-lg bg-accent-500/20 flex items-center justify-center flex-shrink-0">
+                  <svg className="w-5 h-5 text-accent-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-semibold text-foreground-50 truncate">quarterly-report.pdf</h4>
+                    <Badge variant="info" size="sm">PDF</Badge>
+                  </div>
+                  <p className="text-sm text-foreground-400 mt-0.5">2.4 MB • Uploaded by you</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="flex-1 h-1.5 bg-background-700 rounded-full overflow-hidden">
+                  <div className="h-full bg-accent-500 rounded-full" style={{ width: '100%' }} />
+                </div>
+                <span className="text-xs text-foreground-400 tabular-nums">100%</span>
+              </div>
+              <div className="flex items-center gap-2 pt-1">
+                <Button size="sm" variant="secondary">View File</Button>
+                <Button size="sm" variant="ghost">Share</Button>
+              </div>
+            </div>
+          ),
+          duration: Infinity,
+        })
+      }
+    >
+      Show Rich Toast
+    </Button>
+  );
+}`;
+
 export const toastDetail: ComponentDetail = {
   id: "toast",
   name: "Toast",
@@ -545,6 +592,49 @@ export const toastDetail: ComponentDetail = {
           }}
         >
           Show Async Toast
+        </Button>
+      ),
+    },
+    {
+      id: "rich",
+      title: "Rich Content Toast",
+      description: "Display complex content with file details, progress, and action buttons",
+      code: toastRichCode,
+      preview: (
+        <Button
+          onClick={() =>
+            toast({
+              jsx: (
+                <div className="space-y-3 w-full">
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-accent-500/20 flex items-center justify-center flex-shrink-0">
+                      <FaCloudArrowUp className="w-5 h-5 text-accent-400" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h4 className="font-semibold text-foreground-50 truncate">quarterly-report.pdf</h4>
+                        <Badge variant="info" size="sm">PDF</Badge>
+                      </div>
+                      <p className="text-sm text-foreground-400 mt-0.5">2.4 MB • Uploaded by you</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 h-1.5 bg-background-700 rounded-full overflow-hidden">
+                      <div className="h-full bg-accent-500 rounded-full" style={{ width: '100%' }} />
+                    </div>
+                    <span className="text-xs text-foreground-400 tabular-nums">100%</span>
+                  </div>
+                  <div className="flex items-center gap-2 pt-1">
+                    <Button size="sm" variant="secondary">View File</Button>
+                    <Button size="sm" variant="ghost">Share</Button>
+                  </div>
+                </div>
+              ),
+              duration: Infinity,
+            })
+          }
+        >
+          Show Rich Toast
         </Button>
       ),
     },

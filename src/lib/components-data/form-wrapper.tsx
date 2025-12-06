@@ -307,14 +307,14 @@ const MultiStepExample = () => {
     <div className="flex gap-2 mb-6">
       <div className={cn(
         "flex items-center justify-center w-8 h-8 rounded-full font-medium text-sm",
-        step >= 1 ? "bg-accent-600 text-background-950" : "bg-background-800 text-foreground-400"
+        step >= 1 ? "bg-accent-500 text-background-950" : "bg-background-800 text-foreground-400"
       )}>
         1
       </div>
       <div className="flex-1 h-1 bg-background-800 rounded self-center" />
       <div className={cn(
         "flex items-center justify-center w-8 h-8 rounded-full font-medium text-sm",
-        step >= 2 ? "bg-accent-600 text-background-950" : "bg-background-800 text-foreground-400"
+        step >= 2 ? "bg-accent-500 text-background-950" : "bg-background-800 text-foreground-400"
       )}>
         2
       </div>

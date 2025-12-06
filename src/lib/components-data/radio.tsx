@@ -186,7 +186,7 @@ export const radioDetail: ComponentDetail = {
         The Radio component is a form control for capturing a single choice from a set of mutually exclusive options. Radio buttons are ideal when users need to select one option from a group.
       </p>
       <p>
-        The component supports labels, descriptions, helper text, and various visual states including checked, unchecked, disabled, and error states. When grouped together with the same <code className="text-accent-600 bg-background-900 px-1.5 py-0.5 rounded text-xs">name</code> attribute, only one radio button can be selected at a time.
+        The component supports labels, descriptions, helper text, and various visual states including checked, unchecked, disabled, and error states. When grouped together with the same <code className="text-accent-500 bg-background-900 px-1.5 py-0.5 rounded text-xs">name</code> attribute, only one radio button can be selected at a time.
       </p>
     </div>
   ),
