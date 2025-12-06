@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { getComponentsGroupedByCategory, categoryLabels } from "@/lib/component-registry";
+import { getComponentsGroupedByCategory, categoryLabels, type ComponentCategory } from "@/lib/component-registry";
 import { useSidebarSearch } from "@/hooks/useSidebarSearch";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -49,7 +49,7 @@ function getComponentSections(): SidebarSection[] {
   return Object.entries(groupedComponents)
     .filter(([, components]) => components.length > 0)
     .map(([category, components]) => ({
-      label: categoryLabels[category] || category,
+      label: categoryLabels[category as ComponentCategory] || category,
       items: components.map((comp) => ({
         id: comp.id,
         label: comp.name,

@@ -881,8 +881,6 @@ export const commandPaletteDetail: ComponentDetail = {
   name: "Command Palette",
   description:
     "Keyboard-accessible command palette for quick navigation and actions with fuzzy search and keyboard navigation",
-  category: "action",
-  relatedComponents: ["modal", "popover", "input"],
   overview: (
     <div className="space-y-4 text-foreground-300">
       <p>

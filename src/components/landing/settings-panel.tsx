@@ -156,7 +156,7 @@ export const SettingsPanel = () => {
       {/* Header */}
       <div className="pr-[8px] py-[2px] flex items-center justify-between border-b border-background-700">
         {/* Segmented Sliding Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as ConfigTab)}>
           <TabsList variant="underline" className="h-[44px] border-none -mb-0.5">
             <TabsTrigger className="text-[14px] w-[100px]" value="colors" icon={<FaBrush size={14} />}>
               Theme
@@ -180,7 +180,7 @@ export const SettingsPanel = () => {
 
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto custom-scrollbar">
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as ConfigTab)}>
           <TabsContent value="colors" className="px-[6px] m-0 space-y-2">
             {(["background", "foreground", "accent"] as const).map((colorType) => (
               <ColorRow

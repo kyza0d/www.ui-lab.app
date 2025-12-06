@@ -128,7 +128,7 @@ interface MobileMenuProps {
 function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  const getMenuItems = (itemName: string) => {
+  const getMenuItems = (itemName: string): Array<{ label: string; href: string; description?: string }> => {
     switch (itemName) {
       case "documentation":
         return documentationItems.map((item) => ({
@@ -241,7 +241,7 @@ function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
               );
             })}
 
-            <Divider style="dashed" color="background" className="my-3" />
+            <Divider variant="dashed" className="my-3" />
           </div>
         </div>
       )}

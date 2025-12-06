@@ -489,7 +489,6 @@ export const confirmationComponentDetail: ComponentDetail = {
   id: "confirmation",
   name: "Confirmation",
   description: "Intelligent confirmation component for destructive or important actions",
-  category: "action",
   overview: (
     <div className="space-y-4">
       <p>
