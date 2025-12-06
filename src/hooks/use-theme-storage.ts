@@ -143,8 +143,9 @@ export function useThemeStorage(options: ThemeStorageOptions) {
       root.style.setProperty("--font-weight-scale", `${typography.fontWeightScale}`);
 
       // Calculate and apply font size clamps
+      // Enforce minimum of 14px (0.875rem) across all sizes
       const minConstraints = {
-        xs: 0.625, sm: 0.75, md: 0.875, base: 1.0, lg: 1.125,
+        xs: 0.875, sm: 0.875, md: 0.875, base: 1.0, lg: 1.125,
         xl: 1.25, '2xl': 1.5, '3xl': 1.75, '4xl': 2.0, '5xl': 2.5
       } as const;
       const names = ['xs', 'sm', 'md', 'base', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl'] as const;

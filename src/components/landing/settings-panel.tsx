@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, memo, useMemo } from "react";
+import Link from "next/link";
 import { useHeader } from "@/lib/header-context";
-import { FaPalette, FaFont, FaRulerCombined, FaXmark, FaChevronDown } from "react-icons/fa6";
+import { FaPalette, FaFont, FaRulerCombined, FaXmark, FaChevronDown, FaGear, FaBrush } from "react-icons/fa6";
 import { themes } from "@/constants/themes";
 import { type OklchColor, type SemanticColorType, type HueRange } from "@/lib/color-utils";
 import { getScaleName } from "@/lib/config-generator";
@@ -10,9 +11,6 @@ import { useThemeStorage } from "@/hooks/use-theme-storage";
 import { useThemeConfiguration } from "@/hooks/use-theme-configuration";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Root as SliderRoot, Thumb as SliderThumb } from "@/components/ui/slider";
-import { Card } from "@/components/ui/card";
-
-// --- Types & Interfaces ---
 
 type ConfigTab = "colors" | "typography" | "layout";
 
@@ -49,12 +47,8 @@ interface ColorPickerProps {
   hueRange?: HueRange;
 }
 
-// --- Utility Classes for Aesthetic Consistency ---
-
-const MICRO_LABEL = "text-[13px] font-semibold text-foreground-500";
-const VALUE_LABEL = "text-[11px] text-foreground-300";
-
-// --- Main Component ---
+const MICRO_LABEL = "text-[14px] font-semibold text-foreground-500";
+const VALUE_LABEL = "text-[14px] text-foreground-300";
 
 export const SettingsPanel = () => {
   const {
@@ -157,40 +151,37 @@ export const SettingsPanel = () => {
   return (
     <div
       ref={panelRef}
-      className={`fixed z-[300] w-[380px] h-[540px] bg-background-900 border border-background-700 bottom-[24px] right-[24px] rounded-[16px] overflow-hidden select-none flex flex-col shadow-2xl`}
+      className={`fixed z-[300] w-[390px] h-[490px] bg-background-900 border border-background-700 bottom-[24px] right-[24px] rounded-[16px] overflow-hidden select-none flex flex-col shadow-2xl`}
     >
       {/* Header */}
-      <div className="px-5 py-4 flex items-center justify-between">
-        <span className={`${MICRO_LABEL} text-foreground-300`}>Appearance Engine</span>
+      <div className="pr-[8px] py-[2px] flex items-center justify-between border-b border-background-700">
+        {/* Segmented Sliding Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList variant="underline" className="h-[44px] border-none -mb-0.5">
+            <TabsTrigger className="text-[14px] w-[100px]" value="colors" icon={<FaBrush size={14} />}>
+              Theme
+            </TabsTrigger>
+            <TabsTrigger className="text-[14px] w-[100px]" value="typography" icon={<FaFont size={14} />}>
+              Type
+            </TabsTrigger>
+            <TabsTrigger className="text-[14px] w-[100px]" value="layout" icon={<FaRulerCombined size={14} />}>
+              Layout
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+
         <button
           onClick={() => setIsSettingsPanelOpen(false)}
-          className="p-1.5 text-foreground-400 hover:text-foreground-100 hover:bg-white/10 rounded-[9999px] transition-all active:scale-90"
+          className="p-1.5 cursor-pointer text-foreground-400 hover:text-foreground-100 hover:bg-white/10 rounded-[9px] transition-all active:scale-90"
         >
           <FaXmark size={14} />
         </button>
       </div>
 
-      {/* Segmented Sliding Tabs */}
-      <div className="px-4 pb-2">
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList>
-            <TabsTrigger value="colors" icon={<FaPalette size={12} />}>
-              Colors
-            </TabsTrigger>
-            <TabsTrigger value="typography" icon={<FaFont size={12} />}>
-              Type
-            </TabsTrigger>
-            <TabsTrigger value="layout" icon={<FaRulerCombined size={12} />}>
-              Layout
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-      </div>
-
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto custom-scrollbar">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsContent value="colors" className="p-4 space-y-2">
+          <TabsContent value="colors" className="px-[6px] m-0 space-y-2">
             {(["background", "foreground", "accent"] as const).map((colorType) => (
               <ColorRow
                 key={colorType}
@@ -229,35 +220,36 @@ export const SettingsPanel = () => {
             </div>
           </TabsContent>
 
-          <TabsContent value="typography" className="p-4 space-y-6">
+          <TabsContent value="typography" className="px-[6px] m-0 space-y-2">
             <TypeScaleSlider
               value={typeSizeRatio}
               onChange={(ratio) => applyAndPersistTypography({ fontSizeScale, fontWeightScale, typeSizeRatio: ratio })}
               fontSizeScale={fontSizeScale}
             />
-            <div className="h-px bg-background-700/50 w-full" />
-            <SliderControl
-              label="Global Scale"
-              value={fontSizeScale}
-              min={0.85}
-              max={1.15}
-              step={0.05}
-              unit="x"
-              onChange={(scale) =>
-                applyAndPersistTypography({ fontSizeScale: scale, fontWeightScale, typeSizeRatio })
-              }
-            />
-            <SliderControl
-              label="Weight Multiplier"
-              value={fontWeightScale}
-              min={0.75}
-              max={1.25}
-              step={0.05}
-              unit="x"
-              onChange={(scale) =>
-                applyAndPersistTypography({ fontSizeScale, fontWeightScale: scale, typeSizeRatio })
-              }
-            />
+            <div className="px-4 space-y-3 pt-2">
+              <SliderControl
+                label="Global Scale"
+                value={fontSizeScale}
+                min={0.85}
+                max={1.15}
+                step={0.05}
+                unit="x"
+                onChange={(scale) =>
+                  applyAndPersistTypography({ fontSizeScale: scale, fontWeightScale, typeSizeRatio })
+                }
+              />
+              <SliderControl
+                label="Weight Multiplier"
+                value={fontWeightScale}
+                min={0.75}
+                max={1.25}
+                step={0.05}
+                unit="x"
+                onChange={(scale) =>
+                  applyAndPersistTypography({ fontSizeScale, fontWeightScale: scale, typeSizeRatio })
+                }
+              />
+            </div>
           </TabsContent>
 
           <TabsContent value="layout" className="p-4 space-y-6">
@@ -291,30 +283,37 @@ export const SettingsPanel = () => {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Footer - View Configuration Link */}
+      <div className="border-t border-background-700 px-[8px] py-[6px] bg-background-800/50 flex items-center justify-between">
+        <Link
+          href="/config"
+          className="ml-auto inline-flex cursor-pointer items-center justify-center rounded-lg text-[14px] px-[10px] py-[5px] border border-background-600 bg-background-700 text-foreground-300 hover:text-foreground-50 hover:bg-background-600 active:bg-accent-400 gap-2"
+        >
+          <FaGear className="mr-2" />
+          Configuration
+        </Link>
+      </div>
     </div>
   );
 };
-
-// --- Sub-Components ---
 
 const ColorRow = memo(({ type, color, isExpanded, onToggle, onChange, hueRange }: ColorRowProps) => {
   return (
     <div className={`rounded-[12px] ${isExpanded ? "bg-background-700/40 border border-background-700" : "hover:bg-background-700/40 border border-transparent hover:border-background-700 active:bg-background-800/50"} transition-all duration-300 overflow-hidden group`}>
       <button
         onClick={onToggle}
-        className="w-full flex items-center gap-3 p-3 text-left outline-none"
+        className="w-full flex items-center gap-3 p-[6px] text-left outline-none"
       >
         <div className="relative">
           <div
             className="w-8 h-8 rounded-[8px]"
             style={{ backgroundColor: `oklch(${color.l} ${color.c} ${color.h})` }}
           />
-          {/* Subtle reflection overlay */}
-          <div className="absolute inset-0 rounded-[8px] bg-gradient-to-tr from-transparent to-white/10 pointer-events-none" />
         </div>
 
         <div className="flex-1 min-w-0 flex flex-col justify-center">
-          <div className="text-[12px] font-medium text-foreground-200 capitalize leading-tight group-hover:text-foreground-100 transition-colors">
+          <div className="text-[14px] font-medium text-foreground-100 capitalize leading-tight group-hover:text-foreground-100 transition-colors">
             {type}
           </div>
           <div className={`${VALUE_LABEL} opacity-60`}>
@@ -344,8 +343,8 @@ const SliderControl = memo(({ label, value, min, max, step, unit, onChange }: Sl
   return (
     <div className="space-y-2 group">
       <div className="flex justify-between items-end">
-        <label className="text-[12px] font-medium text-foreground-400 group-hover:text-foreground-300 transition-colors">{label}</label>
-        <span className={`${VALUE_LABEL} bg-background-800 px-1.5 py-0.5 rounded-[4px] text-foreground-300`}>
+        <label className="text-[14px] font-medium text-foreground-400 group-hover:text-foreground-300 transition-colors">{label}</label>
+        <span className={`${VALUE_LABEL} border border-background-700 rounded-[8px] bg-background-800 px-1.5 py-0.5 rounded-[4px] text-foreground-300`}>
           {value.toFixed(unit ? 2 : 3)}{unit}
         </span>
       </div>
@@ -369,25 +368,27 @@ const TypeScaleSlider = memo(({ value, onChange, fontSizeScale }: TypeScaleSlide
   const scaleName = getScaleName(ratio);
 
   return (
-    <div className="p-3 bg-background-800/30 rounded-[12px] border border-background-700 space-y-3">
-      <div className="flex justify-between items-start">
-        <label className="text-[12px] font-medium text-foreground-400">Type Scale</label>
+    <div className="bg-background-800/30 rounded-[12px] border border-background-700 space-y-3">
+      <div className="flex justify-between items-start px-4 pt-2">
+        <label className="text-[14px] font-medium text-foreground-400">Type Scale</label>
         <div className="flex flex-col items-end text-right">
-          <span className="text-[12px] font-semibold text-foreground-100">{scaleName}</span>
+          <span className="text-[14px] font-semibold text-foreground-100">{scaleName}</span>
           <span className={`${VALUE_LABEL} text-foreground-500`}>{ratio.toFixed(3)}</span>
         </div>
       </div>
 
-      <SliderRoot
-        value={[ratio]}
-        onValueChange={([newValue]) => onChange(newValue)}
-        min={1.067}
-        max={1.2}
-        step={0.001}
-        size="md"
-      >
-        <SliderThumb />
-      </SliderRoot>
+      <div className="px-4 py-2 border-t border-background-700">
+        <SliderRoot
+          value={[ratio]}
+          onValueChange={([newValue]) => onChange(newValue)}
+          min={1.067}
+          max={1.2}
+          step={0.001}
+          size="md"
+        >
+          <SliderThumb />
+        </SliderRoot>
+      </div>
     </div>
   );
 });
@@ -420,8 +421,6 @@ const ColorPicker = memo(({ color, onChange, hueRange }: ColorPickerProps) => {
     </div>
   );
 
-  // Only render hue slider for semantic colors (which have hueRange)
-  // For background/foreground, render L, C, and H sliders
   const isSemanticColor = !!hueRange;
 
   return (

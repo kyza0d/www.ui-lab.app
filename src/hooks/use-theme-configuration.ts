@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { applyDynamicThemeScales } from "@/lib/config-generator";
+import { applyDynamicThemeScales, applyDynamicSpacingScale } from "@/lib/config-generator";
 
 /**
  * Grouped configuration objects to reduce dependency array size
@@ -44,7 +44,7 @@ export function useThemeConfiguration(config: ThemeConfigurationInput) {
       layout.borderWidth
     );
 
-    // Apply spacing scale
-    document.documentElement.style.setProperty("--spacing-scale", `${layout.spacingScale}`);
+    // Apply fluid spacing scales
+    applyDynamicSpacingScale(layout.spacingScale);
   }, [layout.radius, layout.borderWidth, layout.spacingScale]);
 }

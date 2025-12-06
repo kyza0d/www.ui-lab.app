@@ -14,7 +14,7 @@ export default function ComponentDetailPage() {
 
   if (!component) {
     return (
-      <div className="grid grid-cols-[auto_1fr]">
+      <div className="grid grid-cols-1 md:grid-cols-[auto_1fr]">
         <Sidebar />
         <div>
           {/* Breadcrumbs */}
@@ -49,7 +49,7 @@ export default function ComponentDetailPage() {
   }));
 
   return (
-    <div className="grid grid-cols-[auto_1fr_16%]">
+    <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_16%]">
       <Sidebar />
       <div>
         {/* Breadcrumbs */}
@@ -67,7 +67,7 @@ export default function ComponentDetailPage() {
               <div className="px-8 py-8 space-y-8">
                 {/* Header - Compact */}
                 <div className="space-y-2">
-                  <h4 className="text-4xl font-bold text-foreground-50">{component.name}</h4>
+                  <h2 className="font-bold text-foreground-50">{component.name}</h2>
                   <p className="text-md text-foreground-400">{component.description}</p>
                 </div>
 
