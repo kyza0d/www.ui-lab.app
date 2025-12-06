@@ -31,12 +31,12 @@ export function CollapsibleSection({
       >
         <div className="flex items-start gap-3 flex-1 text-left">
           {icon && (
-            <span className="text-sm flex-shrink-0 text-accent-600 mt-0.5">
+            <span className="text-sm flex-shrink-0 text-accent-500 mt-0.5">
               <Icon icon={icon} />
             </span>
           )}
           <div className="space-y-1 flex-1">
-            <h3 className="text-md font-semibold text-foreground-50 group-hover:text-accent-600">
+            <h3 className="text-md font-semibold text-foreground-50 group-hover:text-accent-500">
               {title}
             </h3>
             {description && (

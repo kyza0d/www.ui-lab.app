@@ -52,12 +52,12 @@ export function Accordion({
           >
             <div className="flex items-start gap-3 flex-1 text-left">
               {item.icon && (
-                <span className="text-sm flex-shrink-0 text-accent-600 mt-0.5">
+                <span className="text-sm flex-shrink-0 text-accent-500 mt-0.5">
                   <Icon icon={item.icon} />
                 </span>
               )}
               <div className="space-y-1 flex-1">
-                <h4 className="text-base font-semibold text-foreground-50 group-hover:text-accent-600 transition-colors">
+                <h4 className="text-base font-semibold text-foreground-50 group-hover:text-accent-500 transition-colors">
                   {item.title}
                 </h4>
                 {item.description && (

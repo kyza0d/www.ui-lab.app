@@ -27,10 +27,10 @@ export function Breadcrumbs({ items, className, sticky = true }: BreadcrumbsProp
     >
       <ol className="flex items-center gap-2">
         {items.map((item, index) => (
-          <li key={index} className="flex items-center gap-2">
+          <li key={index} className="flex items-center gap-3">
             {index > 0 && (
               <FaChevronRight
-                className="mt-0.5 w-2.5 h-2.5 text-foreground-300"
+                className="w-2.5 h-2.5 text-foreground-300"
               />
             )}
             {index === items.length - 1 ? (
