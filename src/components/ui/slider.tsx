@@ -37,7 +37,7 @@ const Root = React.forwardRef<
       {...rest}
     >
       <SliderPrimitive.Track className={cn('relative w-full overflow-hidden rounded-full', trackSizeClasses[size], disabled ? 'bg-background-500' : 'bg-background-600')}>
-        <SliderPrimitive.Range className={cn('absolute h-full', disabled ? 'bg-background-500' : 'bg-accent-500')} />
+        <SliderPrimitive.Range className={cn('absolute h-full', disabled ? 'bg-background-600' : 'bg-accent-500')} />
       </SliderPrimitive.Track>
       {children}
     </SliderPrimitive.Root>

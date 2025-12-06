@@ -15,19 +15,19 @@ const checkboxVariants = cva(
         lg: "w-6 h-6",
       },
       checked: {
-        true: "bg-background-100 border-background-100",
+        true: "bg-accent-500 border-accent-500",
         false: "bg-background-800 border-background-700",
       },
       indeterminate: {
-        true: "bg-background-100 border-accent-600",
+        true: "bg-background-100 border-accent-500",
         false: "",
       },
       disabled: {
         true: "opacity-60 cursor-not-allowed",
-        false: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-600/50",
+        false: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/50",
       },
       error: {
-        true: "border-red-600 bg-red-600/10",
+        true: "border-danger-600 bg-danger-600/10",
         false: "",
       },
     },
@@ -122,7 +122,7 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
             {checked && !indeterminate && (
               <FaCheck
                 className={cn(
-                  "text-background-900 transition-all",
+                  "text-accent-50 transition-all",
                   size === "sm" && "w-2.5 h-2.5",
                   size === "md" && "w-3 h-3",
                   size === "lg" && "w-4 h-4"
@@ -160,7 +160,7 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
           <p
             className={cn(
               "text-xs mt-2 ml-8 transition-colors",
-              helperTextError ? "text-red-600" : "text-foreground-500"
+              helperTextError ? "text-danger-600" : "text-foreground-500"
             )}
           >
             {helperText}

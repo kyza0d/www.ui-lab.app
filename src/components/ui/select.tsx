@@ -18,7 +18,7 @@ const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      "flex h-9 w-full items-center justify-between rounded-lg border border-background-700 bg-background-800/50 px-3 py-2 text-sm text-foreground-50 hover:border-background-600 focus:outline-none focus:ring-2 focus:ring-accent-600 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
+      "flex h-9 w-full items-center justify-between rounded-lg border border-background-700 bg-background-800/50 px-3 py-2 text-sm text-foreground-50 hover:border-background-600 focus:outline-none focus:ring-2 focus:ring-accent-500 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
       className
     )}
     suppressHydrationWarning
@@ -113,7 +113,7 @@ const SelectItem = React.forwardRef<
   >
     <span className="absolute left-2 flex items-center justify-center">
       <SelectPrimitive.ItemIndicator>
-        <FaCheck className="w-3 h-3" />
+        <FaCheck className="w-3 h-3 text-accent-500" />
       </SelectPrimitive.ItemIndicator>
     </span>
 

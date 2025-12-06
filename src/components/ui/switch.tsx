@@ -35,7 +35,7 @@ const switchTrackVariants = cva(
   {
     variants: {
       checked: {
-        true: "bg-accent-600",
+        true: "bg-accent-500",
         false: "bg-background-700",
       },
       disabled: {
@@ -82,7 +82,7 @@ export interface SwitchProps
   VariantProps<typeof switchVariants> {
   checked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
-  pill?: boolean;
+  pill?: true;
 }
 
 const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
@@ -95,7 +95,7 @@ const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
       onCheckedChange,
       onChange,
       defaultChecked,
-      pill = false,
+      pill,
       ...props
     },
     ref
@@ -103,6 +103,7 @@ const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
     const [internalChecked, setInternalChecked] = useState(controlledChecked ?? defaultChecked ?? false);
     const isControlled = controlledChecked !== undefined;
     const checked = isControlled ? controlledChecked : internalChecked;
+    const isPill = pill === true;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const newChecked = e.target.checked;
@@ -116,7 +117,7 @@ const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
     return (
       <div
         className={cn(
-          switchVariants({ size, disabled, pill, className }),
+          switchVariants({ size, disabled, pill: isPill, className }),
           "group",
           { "data-[checked=true]": checked }
         )}
@@ -127,13 +128,13 @@ const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
             switchTrackVariants({
               checked,
               disabled: disabled && !checked,
-              pill,
+              pill: isPill,
             })
           )}
         />
         <div
           className={cn(
-            switchThumbVariants({ size, checked, pill }),
+            switchThumbVariants({ size, checked, pill: isPill }),
             checked && (
               size === "sm"
                 ? "translate-x-4"

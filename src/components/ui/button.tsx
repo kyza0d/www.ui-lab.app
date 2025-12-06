@@ -6,14 +6,14 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-accent-400 text-accent-950 hover:bg-accent-300 active:bg-accent-400",
+        default: "bg-accent-500 text-accent-50 hover:bg-accent-500 active:bg-accent-500",
         secondary: "bg-background-800 text-foreground-50 hover:bg-background-700 active:bg-background-600",
         outline: "border border-background-700 text-foreground-50 hover:bg-background-800 active:border-background-600",
         ghost: "text-foreground-50 hover:bg-background-800 active:bg-background-700",
       },
       size: {
         sm: "h-8 px-3 text-sm",
-        md: "h-10 px-4 text-sm",
+        md: "h-10 px-6 text-sm",
         lg: "h-12 px-6 text-md",
       },
     },

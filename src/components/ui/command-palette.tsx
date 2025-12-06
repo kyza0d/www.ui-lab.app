@@ -8,6 +8,7 @@ import { FaMagnifyingGlass } from "react-icons/fa6";
 import { Card } from "@/components/ui/card";
 import { inputVariants } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Divider } from "@/components/ui/divider";
 
 export interface Command {
   id: string;
@@ -32,6 +33,7 @@ export interface CommandPaletteProps {
   className?: string;
   contentClassName?: string;
   overlayClassName?: string;
+  enableSmartSearch?: boolean;
 }
 
 /**
@@ -58,15 +60,20 @@ const CommandPalette = React.forwardRef<HTMLDivElement, CommandPaletteProps>(
     const [mounted, setMounted] = useState(false);
     const [isOpen, setIsOpen] = useState(open);
     const [loading, setLoading] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
     const paletteRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
+    const listRef = useRef<HTMLDivElement>(null);
 
     // Use combined refs
     React.useImperativeHandle(ref, () => paletteRef.current as HTMLDivElement);
 
-    // Sync open prop with internal state
+    // Sync open prop with internal state and clear search when closing
     useEffect(() => {
       setIsOpen(open);
+      if (!open) {
+        setSearchQuery("");
+      }
     }, [open]);
 
     /**
@@ -75,6 +82,15 @@ const CommandPalette = React.forwardRef<HTMLDivElement, CommandPaletteProps>(
     useEffect(() => {
       setMounted(true);
     }, []);
+
+    /**
+     * Reset scroll position when search query changes
+     */
+    useEffect(() => {
+      if (listRef.current) {
+        listRef.current.scrollTop = 0;
+      }
+    }, [searchQuery]);
 
     /**
      * Global keyboard shortcut listener (Cmd+K / Ctrl+K)
@@ -108,6 +124,7 @@ const CommandPalette = React.forwardRef<HTMLDivElement, CommandPaletteProps>(
       const handleKeyDown = (event: KeyboardEvent) => {
         if (event.key === "Escape") {
           setIsOpen(false);
+          setSearchQuery("");
           onOpenChange?.(false);
         }
       };
@@ -143,6 +160,7 @@ const CommandPalette = React.forwardRef<HTMLDivElement, CommandPaletteProps>(
           !paletteRef.current.contains(target)
         ) {
           setIsOpen(false);
+          setSearchQuery("");
           onOpenChange?.(false);
         }
       };
@@ -164,6 +182,7 @@ const CommandPalette = React.forwardRef<HTMLDivElement, CommandPaletteProps>(
           await command.action();
           if (closeOnExecute) {
             setIsOpen(false);
+            setSearchQuery("");
             onOpenChange?.(false);
           }
         } catch (error) {
@@ -176,15 +195,112 @@ const CommandPalette = React.forwardRef<HTMLDivElement, CommandPaletteProps>(
     );
 
     /**
-     * Group commands by category
+     * Calculate match score for better search relevance
      */
-    const groupedCommands = useMemo(() => {
-      if (!showCategories) {
-        return { "": commands };
+    const getMatchScore = useCallback((command: Command, searchQuery: string): number => {
+      if (!searchQuery.trim()) return 0;
+
+      const query = searchQuery.toLowerCase().trim();
+      const label = command.label.toLowerCase();
+      const description = (command.description || "").toLowerCase();
+      const id = command.id.toLowerCase();
+
+      let score = 0;
+
+      // Exact match on label (highest priority)
+      if (label === query) return 1000;
+
+      // Label starts with query
+      if (label.startsWith(query)) return 900;
+
+      // Exact word match in label
+      if (label.split(/\s+/).some((word) => word === query)) return 800;
+
+      // Partial match in label (substring)
+      const labelIndex = label.indexOf(query);
+      if (labelIndex >= 0) {
+        // Earlier matches are better
+        score += 700 - labelIndex * 10;
       }
 
+      // Exact word match in description
+      if (description.split(/\s+/).some((word) => word === query)) score += 300;
+
+      // Partial match in description
+      if (description.includes(query)) score += 200;
+
+      // Partial match in ID
+      if (id.includes(query)) score += 100;
+
+      return score;
+    }, []);
+
+    /**
+     * Filter and sort commands based on search query with intelligent ranking
+     */
+    const filteredAndGroupedCommands = useMemo(() => {
+      const query = searchQuery.toLowerCase().trim();
+
+      if (!query) {
+        // No search, return grouped by category
+        const groups: Record<string, Command[]> = {};
+        commands.forEach((cmd) => {
+          const category = cmd.category || "Other";
+          if (!groups[category]) {
+            groups[category] = [];
+          }
+          groups[category].push(cmd);
+        });
+        return groups;
+      }
+
+      // Filter and rank commands
+      const scored = commands
+        .map((command) => {
+          const label = command.label.toLowerCase();
+          const description = (command.description || "").toLowerCase();
+          const id = command.id.toLowerCase();
+          let score = 0;
+
+          // Exact match on label (highest priority - 1000)
+          if (label === query) {
+            score = 1000;
+          }
+          // Label starts with query (900)
+          else if (label.startsWith(query)) {
+            score = 900;
+          }
+          // Exact word match in label (800)
+          else if (label.split(/\s+/).some((word) => word === query)) {
+            score = 800;
+          }
+          // Partial match in label, earlier is better (700-710)
+          else if (label.includes(query)) {
+            const index = label.indexOf(query);
+            score = 710 - Math.min(index, 10);
+          }
+          // Exact word match in description (300)
+          else if (description.split(/\s+/).some((word) => word === query)) {
+            score = 300;
+          }
+          // Partial match in description (200)
+          else if (description.includes(query)) {
+            score = 200;
+          }
+          // Partial match in ID (100)
+          else if (id.includes(query)) {
+            score = 100;
+          }
+
+          return { command, score };
+        })
+        .filter(({ score }) => score > 0)
+        .sort((a, b) => b.score - a.score)
+        .map(({ command }) => command);
+
+      // Group the filtered/sorted commands
       const groups: Record<string, Command[]> = {};
-      commands.forEach((cmd) => {
+      scored.forEach((cmd) => {
         const category = cmd.category || "Other";
         if (!groups[category]) {
           groups[category] = [];
@@ -193,7 +309,7 @@ const CommandPalette = React.forwardRef<HTMLDivElement, CommandPaletteProps>(
       });
 
       return groups;
-    }, [commands, showCategories]);
+    }, [commands, searchQuery]);
 
     /**
      * Close palette handler
@@ -216,13 +332,13 @@ const CommandPalette = React.forwardRef<HTMLDivElement, CommandPaletteProps>(
         onClick={handleClose}
       >
         {/* Backdrop overlay */}
-        <div className="absolute inset-0 bg-black/50" />
+        <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
 
         {/* Command Palette content */}
         <Card
           ref={paletteRef}
           className={cn(
-            "relative w-full mx-4 shadow-2xl max-w-2xl animate-in fade-in zoom-in-95 duration-200",
+            "relative w-full mx-4 shadow-2xl max-w-xl animate-in fade-in zoom-in-95 duration-200",
             className
           )}
           onClick={(e) => e.stopPropagation()}
@@ -232,7 +348,7 @@ const CommandPalette = React.forwardRef<HTMLDivElement, CommandPaletteProps>(
         >
           <Command
             label="Command Palette"
-            shouldFilter={true}
+            shouldFilter={false}
             className={cn("overflow-hidden", contentClassName)}
           >
             {/* Search Input */}
@@ -249,22 +365,26 @@ const CommandPalette = React.forwardRef<HTMLDivElement, CommandPaletteProps>(
                     "pl-10"
                   )}
                   autoFocus
+                  onValueChange={setSearchQuery}
                 />
               </div>
             </div>
 
             {/* Results List */}
-            <Command.List className="max-h-[400px] overflow-y-auto">
-              <Command.Empty className="px-4 py-6 text-center text-sm text-foreground-500">
-                {emptyStateMessage}
-              </Command.Empty>
+            <Command.List ref={listRef} className="h-[44dvh] overflow-y-auto">
+              {Object.keys(filteredAndGroupedCommands).length === 0 ? (
+                <Command.Empty className="px-4 py-6 text-center text-sm text-foreground-500">
+                  {emptyStateMessage}
+                </Command.Empty>
+              ) : null}
 
-              {Object.entries(groupedCommands).map(([category, categoryCommands]) => (
+              {Object.entries(filteredAndGroupedCommands).map(([category, categoryCommands]) => (
                 <Command.Group
                   key={category}
                   heading={category && showCategories ? category : undefined}
-                  className="overflow-hidden px-2 py-3 [&_[cmdk-group-heading]]:text-md [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-foreground-500 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5"
+                  className="overflow-hidden px-2 py-3 [&_[cmdk-group-heading]]:text-md [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-foreground-300 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5"
                 >
+                  {showCategories && category && <Divider className="h-px mt-0 mb-1" />}
                   {categoryCommands.map((command) => (
                     <Command.Item
                       key={command.id}
@@ -304,9 +424,9 @@ const CommandPalette = React.forwardRef<HTMLDivElement, CommandPaletteProps>(
             {/* Footer hint */}
             {commands.length > 0 && (
               <div className="border-t border-background-700 px-1 py-2 flex items-center justify-start gap-2">
-                <Badge variant="default">↑↓ Navigate</Badge>
-                <Badge variant="default">↵ Select</Badge>
-                <Badge className="ml-auto" variant="default">Esc Close</Badge>
+                <Badge variant="default"><span className="pr-2">↑↓</span>Navigate</Badge>
+                <Badge variant="default"><span className="pr-2">↵</span> Select</Badge>
+                <Badge className="ml-auto" variant="default"><span className="pr-2">Esc</span> Close</Badge>
               </div>
             )}
           </Command>

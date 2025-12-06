@@ -219,7 +219,7 @@ export function ComponentConfigurator({
                   variant="ghost"
                   size="sm"
                   onClick={() => setShowCode(false)}
-                  className={!showCode ? "text-accent-600" : "text-foreground-400"}
+                  className={!showCode ? "text-accent-500" : "text-foreground-400"}
                 >
                   Preview
                 </Button>
@@ -227,7 +227,7 @@ export function ComponentConfigurator({
                   variant="ghost"
                   size="sm"
                   onClick={() => setShowCode(true)}
-                  className={showCode ? "text-accent-600" : "text-foreground-400"}
+                  className={showCode ? "text-accent-500" : "text-foreground-400"}
                 >
                   Code
                 </Button>
@@ -246,7 +246,7 @@ export function ComponentConfigurator({
                             setActiveTab(index);
                             setCopied(false);
                           }}
-                          className={activeTab === index ? "text-accent-600" : "text-foreground-400"}
+                          className={activeTab === index ? "text-accent-500" : "text-foreground-400"}
                         >
                           {tab.label}
                         </Button>
@@ -258,7 +258,7 @@ export function ComponentConfigurator({
                     className={cn(
                       "p-1.5 rounded",
                       "text-foreground-400 hover:text-foreground-50",
-                      copied && "text-accent-600"
+                      copied && "text-accent-500"
                     )}
                     title="Copy code"
                   >
@@ -330,10 +330,10 @@ export function ComponentConfigurator({
                         )
                       }
                       className={cn(
-                        "w-full px-3 py-2 text-sm font-medium rounded-md",
+                        "w-full px-3 py-1.5 text-sm font-medium rounded-md",
                         controlValues[control.name]
-                          ? "bg-accent-600 text-background-950 hover:bg-accent-700"
-                          : "bg-background-800/50 text-foreground-300 hover:bg-background-800 border border-background-700"
+                          ? "bg-background-800 text-foreground-300 hover:bg-background-700 border border-background-700 opacity-50"
+                          : "bg-background-800 text-foreground-300 hover:bg-background-700 border border-background-700"
                       )}
                     >
                       {controlValues[control.name]
@@ -348,7 +348,7 @@ export function ComponentConfigurator({
                       onChange={(e) =>
                         handleControlChange(control.name, e.target.value)
                       }
-                      className="w-full px-3 py-2 text-sm bg-background-800/50 border border-background-700 rounded-md text-foreground-50 placeholder-foreground-600 hover:border-background-600 focus:outline-none focus:ring-2 focus:ring-accent-600"
+                      className="w-full px-3 py-2 text-sm bg-background-800/50 border border-background-700 rounded-md text-foreground-50 placeholder-foreground-600 hover:border-background-600 focus:outline-none focus:ring-2 focus:ring-accent-500"
                     />
                   )}
                 </div>

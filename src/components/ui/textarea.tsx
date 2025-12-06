@@ -15,7 +15,7 @@ const textareaVariants = cva(
       },
       error: {
         true: "border-red-600 focus:ring-2 focus:ring-red-600/50 focus:border-red-600",
-        false: "hover:border-background-600 focus:outline-none focus:ring-2 focus:ring-accent-600/50 focus:border-accent-600",
+        false: "hover:border-background-600 focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500",
       },
       disabled: {
         true: "bg-background-900 text-foreground-500 cursor-not-allowed opacity-60",

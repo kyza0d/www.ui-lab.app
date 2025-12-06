@@ -16,7 +16,7 @@ const inputVariants = cva(
       },
       error: {
         true: "border-danger-600 focus:ring-2 focus:ring-danger-600/50 focus:border-danger-600",
-        false: "hover:border-background-600 focus:outline-none focus:ring-2 focus:ring-accent-600/50 focus:border-accent-600",
+        false: "hover:border-background-600 focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500",
       },
       disabled: {
         true: "bg-background-900 text-foreground-500 cursor-not-allowed opacity-60",
@@ -65,8 +65,8 @@ const Input = ({
         disabled={disabled ?? undefined}
         className={cn(
           inputVariants({ variant, size, error, disabled: disabled ?? false, className }),
-          hasPrefix && "pl-10",
-          hasSuffix && "pr-10"
+          hasPrefix && "pl-8",
+          hasSuffix && "pr-8"
         )}
         {...props}
       />
