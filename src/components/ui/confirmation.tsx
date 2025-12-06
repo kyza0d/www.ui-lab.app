@@ -283,14 +283,15 @@ const Confirmation = React.forwardRef<HTMLDivElement, ConfirmationProps>(
     }
 
     return (
-      <Button
-        ref={ref as any}
-        onClick={handleTrigger}
-        disabled={disabled || isLoading}
-        variant={config.buttonVariant as any}
-      >
-        {triggerLabel}
-      </Button>
+      <div ref={ref}>
+        <Button
+          onClick={handleTrigger}
+          disabled={disabled || isLoading}
+          variant={config.buttonVariant as any}
+        >
+          {triggerLabel}
+        </Button>
+      </div>
     )
   }
 )

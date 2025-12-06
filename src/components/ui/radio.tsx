@@ -36,7 +36,7 @@ const radioVariants = cva(
 );
 
 export interface RadioProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "type" | "size">,
+  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "type" | "size" | "checked" | "disabled">,
   VariantProps<typeof radioVariants> {
   label?: React.ReactNode;
   description?: React.ReactNode;
@@ -64,7 +64,7 @@ const Radio = React.forwardRef<HTMLInputElement, RadioProps>(
     const generatedId = useId();
 
     const isControlled = checkedProp !== undefined;
-    const checked = isControlled ? checkedProp : internalChecked;
+    const checked = isControlled ? (checkedProp ?? false) : internalChecked;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       if (!isControlled) {
@@ -84,7 +84,7 @@ const Radio = React.forwardRef<HTMLInputElement, RadioProps>(
             id={radioId}
             checked={checked}
             onChange={handleChange}
-            disabled={disabled}
+            disabled={disabled ?? false}
             className="hidden"
             aria-label={typeof label === "string" ? label : undefined}
             suppressHydrationWarning

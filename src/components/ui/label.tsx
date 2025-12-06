@@ -30,7 +30,7 @@ const labelVariants = cva(
 export interface LabelProps
   extends React.LabelHTMLAttributes<HTMLLabelElement>,
   VariantProps<typeof labelVariants> {
-  requierror?: boolean;
+  required?: boolean;
   helperText?: React.ReactNode;
   helperTextError?: boolean;
 }
@@ -40,7 +40,7 @@ const Label = ({
   size,
   disabled,
   error,
-  requierror,
+  required,
   helperText,
   helperTextError,
   children,
@@ -55,8 +55,8 @@ const Label = ({
         {...props}
       >
         {children}
-        {requierror && (
-          <span className="text-danger-600 ml-1" aria-label="requierror">
+        {required && (
+          <span className="text-danger-600 ml-1" aria-label="required">
             *
           </span>
         )}

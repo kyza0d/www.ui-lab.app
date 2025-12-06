@@ -36,7 +36,7 @@ const textareaVariants = cva(
 );
 
 export interface TextAreaProps
-  extends React.TextareaHTMLAttributes<HTMLTextAreaElement>,
+  extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "disabled">,
   VariantProps<typeof textareaVariants> {
   showCharacterCount?: boolean;
   maxCharacters?: number;
@@ -84,9 +84,9 @@ const TextArea = ({
   return (
     <div className="w-full">
       <textarea
-        disabled={disabled}
+        disabled={disabled ?? false}
         className={cn(
-          textareaVariants({ size, error: error || isOverLimit, disabled, resizable, className })
+          textareaVariants({ size, error: error || isOverLimit, disabled: disabled ?? false, resizable, className })
         )}
         value={currentValue}
         onChange={handleChange}

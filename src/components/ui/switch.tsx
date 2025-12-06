@@ -78,11 +78,10 @@ const switchThumbVariants = cva(
 );
 
 export interface SwitchProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "type">,
+  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "type" | "disabled" | "size">,
   VariantProps<typeof switchVariants> {
   checked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
-  pill?: true;
 }
 
 const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
@@ -117,7 +116,7 @@ const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
     return (
       <div
         className={cn(
-          switchVariants({ size, disabled, pill: isPill, className }),
+          switchVariants({ size: size as "sm" | "md" | "lg", disabled, pill: isPill, className }),
           "group",
           { "data-[checked=true]": checked }
         )}
@@ -134,7 +133,7 @@ const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
         />
         <div
           className={cn(
-            switchThumbVariants({ size, checked, pill: isPill }),
+            switchThumbVariants({ size: size as "sm" | "md" | "lg", checked, pill: isPill }),
             checked && (
               size === "sm"
                 ? "translate-x-4"
@@ -148,7 +147,7 @@ const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
           ref={ref}
           type="checkbox"
           checked={checked}
-          disabled={disabled}
+          disabled={disabled ?? false}
           onChange={handleChange}
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
           {...props}
